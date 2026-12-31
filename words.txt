@@ -69,7 +69,8 @@ bloom-graft, grafting kit, kit                       ->  Bloom
 workshop, workbench (the whole)                      ->  Open Graft
 project, pedal, design, schematic, map (one of them) ->  graph
 part, symbol (the smallest thing)                    ->  element (proposed)
-"open-graft", the first diagram page of 16 Dec       ->  Growing diagrams
+"open-graft", the first diagram page of 16 Dec       ->  Growing diagrams (renamed 31 Dec)
+"Cyberontocurationism", the first reading prototype ->  Reading graph (renamed 31 Dec)
 library, meaning saved graphs                        ->  the Shelf (proposed)
 library, meaning the shared code                     ->  the library (stays)
 
