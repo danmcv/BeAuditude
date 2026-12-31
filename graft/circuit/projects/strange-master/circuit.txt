@@ -1,0 +1,106 @@
+; Strange Master (Simple Violence Amplifier) Rev 2.5, read off the Dec 27 schematic.
+VCC VCC V {vcc}
+IN  SRC V {zero}
+rs  SRC IN R
+# B Input + Q3
+R27 IN GND
+R14 IN N1
+C21 N1 G3
+R3  G3 GND
+R1  D3 G3
+C25 D3 G3
+R37 VCC V3                 ; Q3's own filtered supply
+C100 V3 GND
+R10 V3 D3
+Q3  D3 G3 S3 NMOS vth={q3_vth} kp={kp}
+R16 S3 ES1
+R_ESSa ES1 ESW {P_ESS*(1-ESS)+1}
+R_ESSb ESW GND {P_ESS*ESS+1}
+C12 ESW GND
+R15 S3 N2
+C1  N2 N2B
+C18 N2B GND
+# C Q4 + Q2 stack
+C6  D3 N3
+R4  N3 B4
+RTOP VCC B4                ; R6 + R18, solved so Q4's base sits at the measured trim
+R7  B4 GND
+R12 B4 E4
+C20 B4 E4
+Q4  C4N B4 E4 NPN hfe={hfe_Q4}
+R25 E4 GND
+C7  C4N GND
+R_UP C4N J @sw=up
+R23 C4N J
+R26 C4N J @sw=centre
+R21 J E2
+C5  J VCC
+C4  E4 B2
+Q2  C2N B2 E2 NPN hfe={hfe_Q2}
+R34 VCC C2N
+U6  C2N B2 R
+C23 C2N B2
+R32 C2N CL
+# D Clip network
+R2  CL N8
+C13 N8 CN
+C8  CL N9 @sw=up
+R11 N9 CN @sw=up
+C14 CL N10 @sw=centre
+R24 N10 CN @sw=centre
+D1  GND CN is={d_is} n={d_n}
+D2  CN N11 is={d_is} n={d_n}
+R30 N11 GND
+# E Q5 + ATTRIBUTE
+C2  CL N12
+R9  N12 B5
+R13 VCC B5
+R35 B5 GND
+C15 C5N B5
+Q5  C5N B5 E5 NPN hfe={hfe_Q5}
+R19 VCC C5N
+R8  E5 GND
+R_X B5 AT3
+R_ATTa AT3 ATW {P_ATT*(1-ATT)+1}
+R_ATTb ATW AT1 {P_ATT*ATT+1}
+C17 ATW GND
+C16 ATW N13
+R29 N13 GND
+C3  AT1 E5
+# F Output
+C9  C5N N15
+C11 C5N N15
+R_MIN N15 N16
+R_ESSc N16 N17 {P_ESS*(1-ESS)+1}
+C_B N17 GND
+R_SUBa N15 SPW {P_SUB*(1-SUB)+1}
+R_SUBb SPW GND {P_SUB*SUB+1}
+C_SUB SPW NG6
+R_G1 VCC NG6
+R_G2 NG6 GND
+R_GS NG6 G6
+Q6  D6 G6 S6 NMOS vth={q6_vth} kp={kp}
+R_F VCC VF
+C_F VF GND
+R_D VF D6
+R_S S6 GND
+C_O D6 N20
+R_PD N20 GND
+R5  N20 OUT
+amp_z OUT GND R
+.probe TP1 G3
+.probe TP2 D3
+.probe TP3 S3
+.probe TP4 B4
+.probe TP5 E4
+.probe TP6 C4N
+.probe TP7 J
+.probe TP8 E2
+.probe TP9 B2
+.probe TP10 C2N
+.probe TP11 CN
+.probe TP12 B5
+.probe TP13 E5
+.probe TP14 C5N
+.probe TP15 NG6
+.probe TP16 S6

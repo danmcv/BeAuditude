@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Process loops</title>
+<meta name="claude:search" content="A process-control loop sketchpad for students and field engineers. Build a loop from instrument objects (controller, control valve or drive, process, transmitter) joined by named variables (SP, CO, MV, CV, PV), with disturbances, sensor ranges, valve characteristics and direct or reverse action. Grow a diagram of process and PID blocks, open any PID into its nodes (comparator, P, I, D, sum) in ideal, series or parallel form, with D or P and D taken from the PV, or as a digital position or velocity algorithm with samplers, z⁻¹ differences, an accumulator and a D/A, and type one value into each node. Every feedback loop shows its loop gain, gain margin and Ziegler–Nichols numbers; fit a bump test pasted from a trend for K, τ and θ with Lambda tuning, and copy a loop survey as a table. Similar to a control block diagram, Simulink-style sketch or loop tuning calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f5f1,#121417);--panel:light-dark(#ffffff,#1b1e23);--ink:light-dark(#1c1c20,#ecebe6);--mute:light-dark(#66655f,#a09e97);
+--line:light-dark(#55544f,#b5b3ac);--hair:light-dark(#dcd9d1,#30343a);--acc:light-dark(#1d64c8,#72adf7);--accbg:light-dark(#e4effc,#16304f);
+--mf:light-dark(#efeefe,#272350);--ms:light-dark(#534ab7,#afa9ec);--mt:light-dark(#2f2873,#dcd9fb);
+--sf:light-dark(#e3f5ee,#0f3a31);--ss:light-dark(#0f6e56,#5dcaa5);--st:light-dark(#074236,#b4ecd8);
+--tf:light-dark(#f1efe8,#26262a);--tks:light-dark(#888780,#77767a);--tt:light-dark(#3a3a37,#d3d1c7);
+--ten:light-dark(#c2410c,#f08a5d);--rf:light-dark(#fbf0dc,#3a2b0d);--rs:light-dark(#ba7517,#ef9f27);--rt:light-dark(#5a3205,#fad08a);
+--cur:light-dark(#d98a00,#ffc24d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 16px;border-bottom:1px solid var(--hair);background:var(--panel)}
+h1{font:500 24px/1.05 Newsreader,Georgia,serif;margin:0 6px 0 0}
+.grp{display:flex;border:1px solid var(--hair);border-radius:8px;overflow:hidden}
+.grp button{border:0;border-radius:0;border-right:1px solid var(--hair)}
+.grp button:last-child{border-right:0}
+button,select,input{font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--hair);border-radius:8px;min-height:36px;padding:0 12px}
+input[type=text],input[type=number]{font-size:16px}
+button{cursor:pointer}
+button:hover{background:color-mix(in srgb,var(--ink) 6%,var(--panel))}
+button[aria-pressed=true]{background:var(--accbg);color:var(--acc)}
+#run[aria-pressed=true]{background:color-mix(in srgb,var(--cur) 22%,var(--panel));color:var(--ink);border-color:var(--cur)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+label{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px}
+.sp{flex:1}
+#clock{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px;min-width:70px}
+main{position:relative;flex:1;min-height:320px;overflow:hidden}
+#svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+#hint{position:absolute;left:16px;right:16px;bottom:10px;margin:0;font-size:13px;color:var(--mute);pointer-events:none}
+#hint.warn{color:var(--ten)}
+.panel{position:absolute;top:10px;background:var(--panel);border:1px solid var(--hair);border-radius:10px;padding:10px 12px;font-size:13px;z-index:2;max-height:calc(100% - 52px);overflow:auto}
+#props{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:6px 16px;min-height:76px;box-sizing:border-box;align-content:center;max-height:132px;overflow:auto;border-bottom:1px solid var(--hair);background:var(--panel);font-size:13px;flex:none}
+#props .empty{color:var(--mute);margin:0}
+#props input,#props select{min-height:28px;padding:0 6px;font-size:13px}
+#props input[type=number]{width:74px}
+#props input[type=text]{width:130px}
+#props select{max-width:190px}
+#props textarea{height:28px;min-height:28px;width:200px;font-size:13px;padding:4px 7px;resize:none}
+#props button{min-height:28px;font-size:12px;padding:0 9px}
+.ph{display:flex;align-items:center;gap:6px;min-width:120px}
+.ph>div{display:grid;line-height:1.2}
+.ph .t{font-weight:600}
+.ph .sub{color:var(--mute);font-size:12px}
+#props .ph button{min-height:24px;width:24px;padding:0;border:0;background:none;color:var(--mute);font-size:18px;line-height:1}
+#props .ph button:hover{color:var(--ink)}
+.ptop,.ptab{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.ptab[hidden]{display:none}
+#props .prow{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-size:13px;white-space:nowrap}
+#props .prow>span{color:var(--mute);font-size:12px}
+#props .prow.top select{font-weight:500}
+.ptabs{display:flex;gap:2px;align-self:stretch;align-items:flex-end;border-left:1px solid var(--hair);padding-left:10px}
+#props .ptabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--mute);min-height:28px;padding:0 8px}
+#props .ptabs button[aria-pressed=true]{color:var(--acc);border-bottom-color:var(--acc)}
+#props .p2{display:flex;gap:10px}
+#props .p2 label{display:inline-flex;align-items:center;gap:6px;color:var(--mute);font-size:12px}
+#props .note{max-width:420px}
+#props .fx{white-space:nowrap}
+#props .eq{max-height:84px;overflow:auto;max-width:420px}
+.pact{display:flex;flex-wrap:wrap;gap:5px}
+.fx{font:11.5px/1.45 ui-monospace,Consolas,monospace;background:var(--bg);border-radius:6px;padding:3px 7px;color:var(--ink);margin:0}
+#pErr:empty{display:none}
+
+.fs{display:grid;gap:8px}
+.t{font:500 16px Newsreader,Georgia,serif}
+.note{color:var(--mute);font-size:12px;margin:0}
+.eq{display:grid;gap:2px;font-size:12px;color:var(--mute);background:var(--bg);border-radius:6px;padding:6px 8px;font-variant-numeric:tabular-nums}
+.eq b{color:var(--ink);font-weight:500}
+#pErr,.warnc{color:var(--ten);font-size:12px}
+#side{right:10px;width:min(350px,50%);padding:8px 12px;display:grid;gap:6px;align-content:start}
+#side.min{padding:6px 8px}
+.tabs{display:flex;gap:4px;align-items:center}
+.tabs button{min-height:30px;padding:0 10px;font-size:13px}
+.tab[hidden]{display:none}
+.tab{display:grid;gap:8px}
+.lrow{padding:8px 6px;border-top:1px solid var(--hair);cursor:pointer;border-radius:6px}
+.lrow:hover,.lrow.on{background:var(--accbg)}
+.lrow .path{font-weight:500}
+.lrow .gain{font-variant-numeric:tabular-nums}
+.neg{color:var(--acc)}.pos{color:var(--ten)}
+.lrow p{margin:2px 0 0;color:var(--mute);font-size:12px}
+#tBump label{color:var(--ink)}
+#tBump input[type=number]{width:70px;min-height:32px;padding:0 6px;font-size:14px}
+#tBump select{min-height:32px;font-size:13px}
+#tBump button{min-height:32px;font-size:13px;padding:0 10px}
+.r3{display:flex;flex-wrap:wrap;gap:6px 10px}
+#bData{min-height:96px;font:12px/1.4 ui-monospace,Consolas,monospace}
+.bplot{width:100%;height:auto;display:block}
+.bdot{fill:var(--line);opacity:.7}
+.fitres{font-weight:500;font-variant-numeric:tabular-nums}
+table.tune{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+table.tune th,table.tune td{padding:4px 4px;border-top:1px solid var(--hair);text-align:right;vertical-align:top}
+table.tune th:first-child,table.tune td:first-child{text-align:left}
+table.tune th{color:var(--mute);font-weight:400}
+table.tune button{min-height:26px;padding:0 8px;font-size:12px}
+#tGuide h3{font:500 15px Newsreader,Georgia,serif;margin:4px 0 0}
+#tGuide ul{margin:0;padding-left:18px;display:grid;gap:4px}
+#tGuide p{margin:0}
+#ghost{position:fixed;pointer-events:none;display:none;padding:6px 12px;border-radius:8px;background:var(--accbg);color:var(--acc);border:1px solid var(--acc);transform:translate(-50%,-50%);font-size:14px;white-space:nowrap;z-index:5}
+#edit{position:fixed;transform:translate(-50%,-50%);width:150px;text-align:center;z-index:6}
+footer{border-top:1px solid var(--hair);background:var(--panel);padding:8px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+#pool{display:flex;flex-wrap:wrap;gap:6px;align-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
+.pl{color:var(--mute);font-size:11px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;margin-right:4px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:0 12px 0 9px;min-height:32px;border:1px solid var(--hair);border-radius:999px;cursor:grab;font:500 13px Inter,sans-serif;background:var(--bg)}
+.chip:hover{border-color:var(--line)}
+.chip i{width:15px;height:11px;border-radius:3px;flex:none;box-sizing:border-box}
+.sw-ctl{background:var(--rf);border:1.4px solid var(--rs)}.sw-proc{background:var(--mf);border:1.2px solid var(--ms)}.sw-tx{background:var(--sf);border:1.2px solid var(--ss)}
+.sw-fce{background:var(--accbg);border:1.2px solid var(--acc)}.chip i.sw-sp{background:var(--panel);border:1.6px solid var(--cur);border-radius:6px}.chip i.sw-var{background:var(--panel);border:1px solid var(--line);border-radius:6px}
+footer .grp button{min-height:32px;font-size:13px}
+
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#err{color:light-dark(#b3261e,#f2a19a);font-size:13px}
+#copyBox{position:fixed;inset:0;background:rgba(0,0,0,.4);display:grid;place-items:center;padding:16px;z-index:9}
+#copyBox[hidden]{display:none}
+#copyBox>div{background:var(--panel);border-radius:12px;padding:16px;width:min(620px,100%);display:grid;gap:10px}
+textarea{width:100%;min-height:160px;font:14px/1.5 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--hair);border-radius:8px;padding:10px}
+svg text{font-family:Inter,sans-serif;pointer-events:none;text-anchor:middle;dominant-baseline:central}
+svg text.glab{text-anchor:start;fill:var(--rs);font-size:12px;font-weight:500}
+svg line,svg path,svg polyline{pointer-events:none}
+.ln{stroke:var(--line);fill:none;stroke-linecap:round}
+.sneg{stroke:var(--ten);fill:none;stroke-linecap:round}
+.tap{stroke:var(--line);fill:none;stroke-dasharray:5 4}
+.hit{stroke:transparent;pointer-events:stroke!important;cursor:pointer}
+.pv{stroke:var(--rs);fill:none;stroke-dasharray:4 4}
+.lp{stroke:var(--acc);fill:none;stroke-dasharray:4 4}
+.lh{stroke:var(--acc);fill:none;stroke-linecap:round;opacity:.3}
+.ah{fill:var(--line)}.ahn{fill:var(--ten)}
+.sg circle{fill:var(--panel);stroke:var(--line);stroke-width:.8}
+.sg.n circle{stroke:var(--ten)}
+.sg text{font-size:12px;font-weight:500;fill:var(--ink)}
+.sg.n text{fill:var(--ten)}
+.gbox{fill:color-mix(in srgb,var(--rf) 45%,transparent);stroke:var(--rs);stroke-width:1;stroke-dasharray:6 4}
+.sbox{fill:color-mix(in srgb,var(--accbg) 40%,transparent);stroke:var(--acc);stroke-width:1;stroke-dasharray:3 3}
+svg text.slab{text-anchor:start;fill:var(--acc);font-size:11px;font-weight:500}
+.sock.in circle{stroke:var(--acc)}
+.sock.in text{font-size:11px;fill:var(--acc)}
+.cu{stroke:var(--cur);fill:none;stroke-linecap:round}
+.cut{stroke:var(--ten);fill:none;stroke-linecap:round}
+.r-main{fill:var(--mf);stroke:var(--ms);stroke-width:1.2}
+.r-corner{fill:var(--sf);stroke:var(--ss);stroke-width:.8}
+.r-part{fill:var(--panel);stroke:var(--rs);stroke-width:1}
+.r-disc{fill:var(--panel);stroke:var(--acc);stroke-width:1}
+.r-tack{fill:var(--tf);stroke:var(--tks);stroke-width:.8}
+.r-rider{fill:var(--rf);stroke:var(--rs);stroke-width:1;stroke-dasharray:5 3}
+.r-pid{fill:var(--rf);stroke:var(--rs);stroke-width:1.4}
+.r-blank{fill:var(--panel);stroke:var(--line);stroke-width:.8;stroke-dasharray:4 3}
+.x-main{fill:var(--mt);font:500 16px Newsreader,Georgia,serif}
+.x-pid{fill:var(--rt);font:500 15px Inter,sans-serif}
+.x-part{fill:var(--rt);font-size:13px;font-weight:500}
+.x-disc{fill:var(--acc);font-size:13px;font-weight:500}
+.x-corner{fill:var(--st);font-size:14px}
+.x-small{fill:var(--st);font-size:12px}
+.x-tack{fill:var(--tt);font-size:12px}
+.x-rider{fill:var(--rt);font-size:14px}
+.x-blank{fill:var(--mute);font-size:12px}
+.x-param{fill:var(--mute);font-size:11px}
+.x-val{fill:var(--ink);font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+.x-center{fill:var(--ink);font:italic 400 17px Newsreader,Georgia,serif}
+.c-center{fill:var(--panel);stroke:var(--line);stroke-width:.7;stroke-dasharray:3 3}
+.badge{fill:var(--cur);font-size:11px;font-weight:500}
+.spk{fill:none;stroke:var(--cur);stroke-width:1.6;stroke-linejoin:round}
+.spk-bg{fill:var(--panel);stroke:var(--hair)}
+.spk-sp{stroke:var(--mute);stroke-dasharray:2 3;fill:none}
+.r-tx{fill:var(--sf);stroke:var(--ss);stroke-width:1.2}
+.x-tx{fill:var(--st);font:500 15px Inter,sans-serif}
+.r-fce{fill:var(--accbg);stroke:var(--acc);stroke-width:1.2}
+.x-fce{fill:var(--acc);font:500 15px Inter,sans-serif}
+.r-var{fill:var(--panel);stroke:var(--line);stroke-width:1}
+.r-sp{fill:var(--panel);stroke:var(--cur);stroke-width:1.6}
+.x-var{fill:var(--ink);font-size:12px;font-weight:500}
+.kcap{fill:var(--mute);font-size:10px;letter-spacing:.06em}
+.cmp{cursor:pointer}
+.cmp circle{fill:var(--panel);stroke:var(--rs);stroke-width:1.3}
+.cmp.dir circle{stroke:var(--ten)}
+.cmp:hover circle{stroke-width:2.4}
+.cmp text{fill:var(--rt);font-size:14px;font-weight:500}
+.cmp text.cl{font-size:10px;fill:var(--mute);font-weight:400}
+.cmp.dir text.cl{fill:var(--ten)}
+svg text.port{font-size:10px;fill:var(--mute);font-weight:500}
+.pvw{stroke:var(--acc);stroke-width:2;stroke-dasharray:6 4;animation:dash .6s linear infinite}
+.pvx{stroke:var(--panel);stroke-width:5;opacity:.85}
+@keyframes dash{to{stroke-dashoffset:-20}}
+.pvb{fill:var(--panel);stroke:var(--acc);stroke-width:1.5;stroke-dasharray:4 3}
+.pvt{fill:var(--acc);font-size:12px;font-weight:500;text-anchor:middle;dominant-baseline:central}
+.pvt.s{font-size:10.5px;font-weight:400}
+.pvw,.pvx{pointer-events:none}
+.pvg{cursor:pointer}
+#trash{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:22px;border:1.5px dashed var(--mute);background:var(--panel);color:var(--mute);font-size:13px;pointer-events:none;z-index:5}
+#trash[hidden]{display:none}
+#trash.on{border-color:#c0392b;border-style:solid;color:#c0392b;background:light-dark(#fdecea,#3a1f1c)}
+.mbtn{cursor:pointer}
+.mbtn rect{fill:var(--panel);stroke:var(--acc);stroke-width:1.2}
+.mbtn:hover rect{fill:var(--acc)}
+.mbtn text{fill:var(--acc);font-size:11px;font-weight:600;text-anchor:middle;dominant-baseline:central}
+.mbtn:hover text{fill:var(--panel)}
+.spk-sat{fill:#c0392b;opacity:.75}
+.spk-satt{fill:#c0392b;font-size:9.5px;text-anchor:end}
+.satl{fill:#c0392b;font-size:11px;font-weight:600;text-anchor:middle}
+.satn{color:#c0392b!important;border-left:3px solid #c0392b;padding-left:8px}
+.pal{cursor:grab}
+.pal rect{fill:var(--panel);stroke:var(--rs);stroke-width:1}
+.pal:hover rect{stroke-width:2;fill:var(--rf)}
+.pal text{fill:var(--rt);font-size:11px;font-weight:500}
+.sel{stroke:var(--acc)!important;stroke-width:2.2!important;stroke-dasharray:none!important}
+.sock{cursor:pointer}
+.sock circle{fill:var(--panel);stroke:var(--line);stroke-width:.7;stroke-dasharray:2 2}
+.sock text{fill:var(--mute);font-size:14px}
+.sock.on circle{fill:var(--accbg);stroke:var(--acc);stroke-dasharray:none}
+.sock.on text{fill:var(--acc)}
+.node{cursor:grab}
+.linking .node{cursor:crosshair}
+</style>
+</head>
+<body>
+<header>
+<h1>Process loops</h1><span class="note" title="Version of this tool: v21 loops inside blocks curve back underneath; opened nodes stay in their block">v21 · curved returns</span>
+<div class="grp" role="group" aria-label="Start a new map">
+<button data-preset="loop" title="Start over with a single feedback loop">New loop</button><button data-preset="cascade" title="A primary controller setting the setpoint of a secondary one, each with its own transmitter">Cascade</button>
+</div>
+<div class="grp" role="group" aria-label="Mode">
+<button data-mode="grow" title="Select, move and edit">Select</button><button data-mode="link">Draw lines</button>
+</div>
+<label>Line <select id="lw"><option value="pos">Signal +</option><option value="neg">Signal −</option></select></label>
+<span class="sp"></span>
+<button id="undo" title="Undo (Ctrl+Z)">Undo</button><button id="redo" title="Redo (Ctrl+Shift+Z)">Redo</button><button id="fit">Fit</button><button id="clear">Clear</button>
+<div class="grp" role="group" aria-label="Role of selected block">
+<button id="rSource" title="Make the selected block an input: setpoint or disturbance (S)">Input</button><button id="rTerm" title="Make the selected block the process variable (T)">PV</button>
+</div>
+<button id="run" aria-pressed="false" title="Run the simulation (R)">Run</button>
+<label>Speed <select id="spd"><option value="1">×1</option><option value="5" selected>×5</option><option value="20">×20</option><option value="60">×60</option></select></label>
+<span id="clock">t = 0 s</span>
+<label title="Off: the loop sits in its ruled rows. On: springs let it float and settle."><input type="checkbox" id="grav" style="min-height:0"> Gravity</label>
+<button id="settle" title="Unpin every block and let the map resettle">Settle</button>
+</header>
+<section id="props" aria-label="Selected object"></section>
+<main id="stage"><svg id="svg" aria-label="Process loop diagram"></svg>
+<div id="side" class="panel">
+<div class="tabs" role="tablist"><button data-tab="loops" id="tbLoops">Loops</button><button data-tab="bump">Bump test</button><button data-tab="guide">Uses</button><span class="sp"></span><button id="sideMin" title="Hide panel" aria-label="Hide panel">–</button></div>
+<div id="tLoops" class="tab"><div id="lList"></div></div>
+<div id="tBump" class="tab" hidden>
+<p class="note">Put the controller in manual, step its output, and record the PV. Paste the trend as lines of time (s), PV. Or load practice data from a hidden process.</p>
+<label>Process <select id="bType"><option value="block">Self-regulating</option><option value="integ">Integrating (level, pressure)</option></select></label>
+<div class="r3"><label>CO from <input id="bFrom" type="number" step="any" value="40"></label><label>to <input id="bTo" type="number" step="any" value="45"></label><label>at t <input id="bT0" type="number" step="any" value="10"></label></div>
+<textarea id="bData" aria-label="Trend data: time, PV per line" placeholder="0, 50.0&#10;5, 50.1&#10;10, 50.0&#10;15, 50.9&#10;..."></textarea>
+<div class="row"><button id="bFit">Fit model</button><button id="bPrac">Practice data</button><button id="bRun" title="Use the PV trend and the last CO change from the simulator">From last run</button></div>
+<div id="bOut" class="fs"></div>
+</div>
+<div id="tGuide" class="tab" hidden>
+<h3>Objects</h3>
+<ul>
+<li>A loop is four objects joined by signals: a <b>controller</b> (SP and PV in, CO out), a <b>control element</b> (CO in, MV out), the <b>process</b> (MV in, CV out) and a <b>transmitter</b> (reads the CV, sends the PV back). Add them from the bar at the bottom.</li>
+<li>Drop a type from the bar onto an existing object to convert it: it keeps its name, loop number, gain, τ and θ, and what it measures, wherever they still make sense.</li>
+<li>+ Variable names the signal an object sends: TIC-101.CO, TV-101.MV, the process CV, TT-101.PV. The setpoint is the one human input.</li>
+<li>Add disturbance, on a process or a control element, puts in an upset that steps partway through a run, so you can watch the loop reject it.</li>
+<li>Each object's Type menu sets the maths inside it: a process of first or second order, or integrating; a sensor and its range; a valve, drive, damper or SCR, with its characteristic and fail action.</li>
+<li>The Σ beside a controller is its comparator. Click it to switch reverse action (e = SP − PV) and direct (e = PV − SP). A fail-open valve flips the loop's sign, so the controller has to flip too.</li>
+</ul>
+<h3>Inside a block</h3>
+<ul>
+<li>Press E on any object to open it into nodes. A controller opens with its SP and PV inputs meeting at the comparator, so even that sum can be edited.</li>
+<li>Select a node inside a block and only the + marks touching it show: on its lines, beside them, and one to branch or carry on from it.</li>
+<li>Drag a node inside a block to move it, or onto the bin to remove it; its lines join up. Hold Space while dragging to copy it onto a + instead: hold over the + a second to preview where it goes. Delete removes the selected node.</li>
+<li>Hover inside an opened block to see the node types it uses along its top. Drag one onto a + on a line to splice it in, onto the + beside a line for a parallel branch, or into space to place it; click a + for a plain gain. Once it stops matching a preset it becomes PI – Custom (or PID, PD: whichever is closest), runs its nodes exactly, and shows the closest standard settings.</li>
+<li>E on a node that has its own formula (1 − z⁻¹, accumulator, lag, filtered D) opens that formula. On any other node, E folds the block; Shift+E always folds.</li>
+<li>Controller presets: P, PI, PID, PI-D, I-PD, digital position or velocity, or Build from scratch, which starts from just the comparator and one gain.</li>
+</ul>
+<h3>For students</h3>
+<ul>
+<li>Feel what K, τ and θ do: change one, press R, and watch the PV trend.</li>
+<li>See why dead time limits gain: every loop shows its gain margin, and the period it would ring at.</li>
+<li>Compare structures: step the setpoint with D on error, then with D on PV, and watch the derivative kick disappear.</li>
+<li>Practise bump tests: load hidden-process data, estimate K, τ and θ by eye, then fit and reveal.</li>
+</ul>
+<h3>For field engineers</h3>
+<ul>
+<li>Survey a unit: one block per instrument, with tag, current tuning, form, mode and notes. Copy the survey as a table to paste into a spreadsheet.</li>
+<li>Translate tuning between forms and units (gain or PB, Ti in seconds, minutes or repeats per minute, digital gains per sample) before keying it into another vendor's block.</li>
+<li>Fit a bump test pasted from a historian trend, choose λ, and get Lambda or Ziegler–Nichols settings. Try them on the map before touching the plant.</li>
+</ul>
+<h3>Not yet</h3>
+<p class="note">Cascade and feedforward templates, valve stiction and non-linear runs, measurement noise and filters, output limits with anti-windup, and minutes as the time unit.</p>
+</div>
+</div>
+<p id="hint"></p><div id="trash" hidden aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v5M9.4 6.5v5"/></svg><span>Drop here to remove</span></div></main>
+<footer>
+<div id="pool" aria-label="Add to the map: click, or drag onto the map, a + or a block">
+<span class="pl">Add</span>
+<div class="chip" data-obj="ctl" title="PID controller: SP and PV in, controller output (CO) out"><i class="sw-ctl"></i>Controller</div>
+<div class="chip" data-obj="fce" title="Valve, drive, damper or SCR: CO in, manipulated variable (MV) out"><i class="sw-fce"></i>Control element</div>
+<div class="chip" data-obj="proc" title="The process: MV in, controlled variable (CV) out"><i class="sw-proc"></i>Process</div>
+<div class="chip" data-obj="tx" title="Sensor and transmitter: reads the CV, sends the PV"><i class="sw-tx"></i>Transmitter</div>
+<div class="chip" data-obj="sp" title="The human input: the operator's setpoint"><i class="sw-sp"></i>Setpoint</div>
+<div class="chip" data-obj="var" title="A named signal"><i class="sw-var"></i>Variable</div>
+</div>
+<span class="sp"></span>
+<div class="grp" role="group" aria-label="Export"><button id="survey" title="Tab-separated, pastes into a spreadsheet">Copy survey table</button><button id="copy" title="A plain-language description of the map">Copy map as text</button></div>
+</footer>
+
+<div id="ghost"></div>
+<input id="edit" type="text" hidden aria-label="Block name">
+<div id="copyBox" hidden><div><strong id="copyHead">Your process map as text</strong><textarea id="copyText" readonly></textarea><div class="row"><span class="sp"></span><button id="copyClose">Close</button></div></div></div>
+<script>
+{
+const P={loop:{sig:1,pts:[[70,210],[310,210],[540,210],[770,210],[400,420]]},cascade:{sig:1,casc:1,pts:[[70,210],[250,210],[430,210],[610,210],[790,210],[970,210],[700,420],[520,330]]}};
+const isLoopMap=()=>!!(S&&P[S.p]&&P[S.p].sig);
+const DEF=["Setpoint","Disturbance","PID","Valve","Actuator","Process","Tank level","Heater","Temperature","Flow","Sensor","Transmitter","PV"];
+const KEY="process-loops-v2",NS="http://www.w3.org/2000/svg";
+const $=id=>document.getElementById(id);
+const svg=$("svg"),stage=$("stage"),pool=$("pool"),ghost=$("ghost"),hint=$("hint"),edit=$("edit");
+let S=null,hist=[],fut=[],drag=null,hl=null,SK=[],mode="grow",linkFrom=null,sel=null,space=false,cap=2,showSock=true,gravity=false,editing=null,editField=null,lastDown={id:-1,t:0},lastMove=null,hintOver=null,hintTimer=0;
+let capped=0,run=false,alpha=0,raf=0,tPrev=0,propsFor=undefined,hlLoop=-1,pinLoop=-1,LOOPS=[],LSIG="",GEN=0,GBOX=[],tab=null;
+let SATSEEN=false,simT=0,unstable=false,scale=1,COEV=[],FIT=null,TRUE=null,SATNOW=false;
+const SATN=new Map(),SATT=new Map();
+const vel=new Map(),phase=new Map(),Y=new Map(),INT=new Map(),EP=new Map(),DF=new Map(),LAG=new Map(),BUF=new Map(),HIST=new Map(),TERMS=new Map(),NT=new Map(),STORE=new Map();
+let LY={},GST=new Map();
+function gstate(gid){if(!GST.has(gid)){const std=matches(gid);GST.set(gid,{std,q:std?stdOf(gid).q:null,fit:std?null:compileGroup(gid)});}return GST.get(gid);}
+const V={cx:340,cy:270,s:1};
+const BLK={K:1,tau:0,th:0,T:0,type:"block",form:"ideal",struct:"pid",alg:"position",Kp:1,Ti:10,Td:0,Ki:.1,Kd:0,mode:"auto",co:0,val:1,tag:"",notes:"",tau2:0,action:"reverse",at:0};
+const blk=n=>{if(n.type==="deriv")n.type="der";for(const k in BLK)if(n[k]===undefined)n[k]=BLK[k];return n;};
+const FORM={ideal:"ideal, non-interacting",series:"series, interacting",parallel:"parallel, independent gains"};
+const STRUCT={pid:"all on error","pi-d":"D on PV","i-pd":"P and D on PV"};
+const ATOM=["gain","sum","int","der","lag","dead","samp","zoh","delay","diff","acc"];
+const DISC=new Set(["samp","zoh","delay","diff","acc"]);
+const SYM={gain:"K",sum:"Σ",int:"∫",der:"d/dt",lag:"1/(τs+1)",dead:"e^(−θs)",samp:"sample T",zoh:"D/A",delay:"z⁻¹",diff:"1 − z⁻¹",acc:"1/(1 − z⁻¹)"};
+const PRIM={gain:"K",int:"K",der:"K",lag:"tau",dead:"th",samp:"T",zoh:"T",delay:"T",diff:"T",acc:"T"};
+const FIELDS={block:["K","tau","th"],integ:["K","tau","th"],gain:["K"],sum:[],int:["K"],der:["K","tau"],lag:["tau"],dead:["th"],samp:["T"],zoh:["T"],delay:["T"],diff:["T"],acc:["T"],pid:[],tx:["K","tau","th"],fce:["K","tau","th"],port:[],var:[]};
+const FLD={K:"K",tau:"τ",th:"θ",T:"T"};
+const TNAME={block:"process",integ:"integrating process",pid:"PID",gain:"gain",sum:"sum",int:"integrator",der:"derivative",lag:"lag",dead:"dead time",samp:"sampler",zoh:"D/A hold",delay:"unit delay",diff:"difference",acc:"accumulator"};
+const DESC={block:"Self-regulating process: settles at K × input, starting θ after a change and 63% there τ later.",integ:"Integrating process: ramps at K × input per second, like a tank level.",
+gain:"Output = K × input.",sum:"Adds its inputs, each with the sign on its line.",int:"Output rises at K × input per second.",der:"Output = K × rate of change of input. The filter τ softens spikes.",
+lag:"First-order lag: follows its input, 63% of the way in τ.",dead:"Passes its input through unchanged, θ seconds later.",samp:"Samples its input every T and holds the value.",
+zoh:"D/A: holds each sample for T, about half a sample of delay.",delay:"z⁻¹: outputs the sample from one period T ago.",diff:"1 − z⁻¹: this sample minus the last one.",acc:"1/(1 − z⁻¹): adds each sample to a running total."};
+const FX={gain:"y = K·u",sum:"y = Σ ±uᵢ",int:"y = K ∫ u dt",der:"τ dy/dt + y = K du/dt",lag:"τ dy/dt + y = u",dead:"y(t) = u(t − θ)",samp:"y[k] = u(kT)",zoh:"y(t) = y[k] for kT ≤ t < (k+1)T",
+delay:"y[k] = u[k−1]",diff:"y[k] = u[k] − u[k−1]",acc:"y[k] = y[k−1] + u[k]",block:"τ dy/dt + y = K·u(t − θ)",integ:"dy/dt = K·u(t − θ)"};
+TNAME.custom="custom block";
+Object.assign(TNAME,{tx:"transmitter",fce:"control element",var:"variable",port:"input"});
+/* instrument objects. A loop is controller → control element → process → transmitter, joined by variables */
+const OBJ={ctl:"Controller",fce:"Control element",proc:"Process",tx:"Transmitter",var:"Variable",math:"Math node"};
+const SENS={rtd:{n:"RTD",q:"Temperature",u:"°C",lo:0,hi:200,tau:5,th:0},tc:{n:"Thermocouple",q:"Temperature",u:"°C",lo:0,hi:600,tau:3,th:0},
+press:{n:"Pressure cell",q:"Pressure",u:"kPa",lo:0,hi:1000,tau:.2,th:0},dpflow:{n:"DP flow (orifice)",q:"Flow",u:"m³/h",lo:0,hi:50,tau:.5,th:0},
+mag:{n:"Magnetic flowmeter",q:"Flow",u:"m³/h",lo:0,hi:50,tau:.3,th:0},dplevel:{n:"DP level",q:"Level",u:"m",lo:0,hi:5,tau:1,th:0},
+radar:{n:"Radar level",q:"Level",u:"m",lo:0,hi:5,tau:1,th:0},anal:{n:"Analyzer",q:"Composition",u:"%",lo:0,hi:10,tau:5,th:30}};
+const QTY={temperature:{n:"Temperature",u:"°C",l:"T"},pressure:{n:"Pressure",u:"kPa",l:"P"},level:{n:"Level",u:"m",l:"L"},flow:{n:"Flow",u:"m³/h",l:"F"},composition:{n:"Composition",u:"%",l:"A"}};
+const PTYPE={fopdt:{n:"First order + dead time",d:"Settles at K × input, starting θ after a change and 63% of the way there τ later. Most temperature, flow and composition loops.",fx:"τ dy/dt + y = K·u(t − θ)"},
+sopdt:{n:"Second order + dead time",d:"Two lags in series, like a heat exchanger or two tanks in a row: an S-shaped response.",fx:"y = K·e^(−θs) / ((τ₁s + 1)(τ₂s + 1)) · u"},
+integ:{n:"Integrating",d:"Ramps at K × input per second and never settles by itself: liquid level, gas pressure.",fx:"dy/dt = K·u(t − θ)"},
+integlag:{n:"Integrating + lag",d:"An integrator behind a lag: a level fed through a slow valve or a long line.",fx:"y = K·e^(−θs) / (s(τs + 1)) · u"}};
+const FCE={valve:{n:"Control valve",d:"Globe or ball valve with a pneumatic actuator",u:"% flow",char:1,tau:1,tl:"Stroke lag τ"},damper:{n:"Damper or louvre",d:"Air or flue-gas flow",u:"% flow",char:1,tau:2,tl:"Stroke lag τ"},
+vsd:{n:"Variable-speed drive",d:"Pump or fan speed: flow follows speed",u:"% speed",tau:2,tl:"Ramp lag τ"},scr:{n:"SCR power controller",d:"Power to an electric heater",u:"% power",tau:.1,tl:"Lag τ"},
+pump:{n:"Metering pump",d:"Stroke-rate dosing pump",u:"% flow",tau:.5,tl:"Lag τ"}};
+const CHARN={linear:"linear",eqp:"equal %",qo:"quick opening"},CHARFX={linear:"flow = stroke, gain 1",eqp:"flow = R^(stroke − 1), R = 50; gain = ln R · flow",qo:"flow = √stroke; gain = 1 / (2√stroke)"};
+const VKN={sp:"SP",pv:"PV",cv:"CV",mv:"MV",co:"CO",dist:"Disturbance",plain:"Signal"};
+const VKL={sp:"Setpoint, human input",pv:"PV, process variable",cv:"CV, controlled variable",mv:"MV, manipulated variable",co:"CO, controller output",dist:"Disturbance",plain:"Plain signal"};
+const VKD={sp:"The operator's target: the one human input. It steps when a run starts, in % of the PV span.",pv:"The measurement the controller sees: the transmitter's output, in % of span.",
+cv:"The real thing being controlled, such as the outlet temperature, before anything measures it.",mv:"What the control element changes: a flow, a speed, a power.",
+co:"The controller's output signal, 0–100%, to the control element.",dist:"An outside upset. It steps partway through a run so you can watch the loop reject it.",plain:"A named signal."};
+const OUTVK={ctl:"co",fce:"mv",proc:"cv",tx:"pv"},DEFN=["Controller","Process","Transmitter","Valve"];
+function objOf(n){if(!n)return null;if(n.type==="var")return"var";const t=n.type==="custom"?n.base:n.type;if(t==="pid")return"ctl";if(t==="tx")return"tx";if(t==="fce")return"fce";if(t==="block"||t==="integ")return n.role==="source"?"var":"proc";return"math";}
+const actOf=n=>n.type==="custom"?((n.fit&&n.fit.action)||"reverse"):(n.action||"reverse");
+const outerOf=m=>m&&m.grp!=null&&get(m.grp)?get(m.grp):m;
+const tagOf=s=>{const b=s.stash||s;return b.tag||b.name||OBJ[objOf(b)];};
+function autoName(n){if(n.vk==="sp"){const o=S.edges.find(x=>isSig(x)&&x.a===n.id),t=o&&outerOf(get(o.b));return t&&isCtl(t.stash||t)?`${tagOf(t)}.SP`:"Setpoint";}
+if(n.vk==="dist")return"Disturbance";const s=n.src!=null?get(n.src):null;return s?`${tagOf(s)}.${VKN[n.vk]||"OUT"}`:(VKN[n.vk]||"Signal");}
+const ptypeOf=n=>n.type==="integ"?(n.tau>0?"integlag":"integ"):(n.tau2>0?"sopdt":"fopdt");
+function chainText(q){return["K",q.type==="integ"?"∫":"",q.tau>0?"lag":"",q.tau2>0&&q.type!=="integ"?"lag":"",q.th>0?"dead time":""].filter(Boolean).join(" → ");}
+function nextTag(suf){const pq=S.nodes.find(m=>objOf(m)==="proc"&&m.qty),pre=(QTY[pq&&pq.qty]||QTY.temperature).l+suf;let mx=100;
+S.nodes.forEach(m=>{const t=(m.stash||m).tag||"",r=t.match(new RegExp("^"+pre+"-(\\d+)$"));if(r)mx=Math.max(mx,+r[1]);});return`${pre}-${mx+1}`;}
+function setSensor(n,k){const s=SENS[k]||SENS.rtd;Object.assign(n,{type:"tx",sensor:k,lo:s.lo,hi:s.hi,unit:s.u,tau:s.tau,th:s.th,tau2:0,T:0,K:num(100/(s.hi-s.lo))});}
+function recomputeFce(n){const f=FCE[n.ftype]||FCE.valve;let g=1;if(f.char){const x=Math.min(1,Math.max(.01,(+n.op||50)/100));g=n.char==="eqp"?Math.log(50)*Math.pow(50,x-1):n.char==="qo"?.5/Math.sqrt(x):1;}n.K=num((f.char&&n.fail==="fo"?-1:1)*g);}
+function setPtype(n,v){const was=n.type;if(v==="fopdt"||v==="sopdt"){n.type="block";if(was!=="block")n.K=2;if(!(n.tau>0))n.tau=8;n.tau2=v==="sopdt"?(n.tau2>0?n.tau2:3):0;}
+else{n.type="integ";if(was!=="integ")n.K=.05;n.tau2=0;n.tau=v==="integlag"?(n.tau>0?n.tau:3):0;}}
+/* turn a block into one of the objects, with sensible starting values */
+function setObj(n,o){if(!n||n.grp!=null||n.sub!=null)return;if(n.type==="custom"){["net","fit","base"].forEach(k=>delete n[k]);RT.delete(n.id);}
+n.action="reverse";n.tau2=0;const unsrc=()=>{if(n.role==="source")n.role=null;};
+if(o==="ctl"){Object.assign(n,{type:"pid",form:"ideal",struct:"pid",alg:"position",Kp:1,Ti:10,Td:0,T:0,mode:"auto",co:0});unsrc();if(!n.tag)n.tag=nextTag("IC");}
+else if(o==="proc"){Object.assign(n,{type:"block",K:2,tau:8,th:1,T:0,qty:n.qty||"temperature"});unsrc();}
+else if(o==="tx"){setSensor(n,"rtd");unsrc();if(!n.tag)n.tag=nextTag("T");}
+else if(o==="fce"){Object.assign(n,{type:"fce",ftype:"valve",char:"linear",fail:"fc",op:50,tau:1,th:0,T:0});recomputeFce(n);unsrc();if(!n.tag)n.tag=nextTag("V");}
+else if(o==="sp"||o==="var"){Object.assign(n,{type:"var",vk:o==="sp"?"sp":"plain",val:10,at:0,tag:""});if(o==="sp")n.role="source";else unsrc();}
+else{Object.assign(n,{type:"gain",K:1});unsrc();}
+if(!n.name||DEFN.includes(n.name))n.name=o==="ctl"?"Controller":o==="proc"?"Process":o==="tx"?"Transmitter":o==="fce"?"Valve":"";}
+function newObj(o,p){const q=p||{x:V.cx+(Math.random()-.5)*80,y:V.cy-70+(Math.random()-.5)*40};const n=blk({id:S.k++,kind:"free",x:q.x,y:q.y,name:"",d:0});S.nodes.push(n);setObj(n,o);GEN++;return n;}
+/* a named output signal from an object, put on its outgoing line */
+function addVar(n){if(!n)return;if(n.stash){flash("Fold the block first, then add its output variable.");return;}const o=objOf(n),vk=OUTVK[o];if(!vk)return;
+const had=S.nodes.find(m=>m.type==="var"&&m.src===n.id&&m.vk===vk);if(had){sel=had.id;propsFor=undefined;render();flash(`${label(had)} is already on the map.`);return;}push();
+const v=blk({id:S.k++,kind:"inline",x:n.x+90,y:n.y,name:"",d:0,type:"var",vk,src:n.id,role:null,tag:""}),outs=S.edges.filter(x=>isSig(x)&&x.inner==null&&x.a===n.id);
+if(outs.length){const B=outerOf(get(outs[0].b));v.x=(n.x+B.x)/2;v.y=(n.y+B.y)/2;outs.forEach(x=>{x.a=v.id;});}else{v.kind="att";v.par=n.id;v.ox=size(n).w/2+90;v.oy=0;v.x=n.x+v.ox;}
+S.nodes.push(v);S.edges.push({a:n.id,b:v.id,k:"link",w:"pos"});sel=v.id;GEN++;propsFor=undefined;nudge(.6);render();flash(`Added ${label(v)}: ${VKD[vk]}`);}
+function addDist(n){if(!n)return;if(n.stash){flash("Fold the block first.");return;}push();
+const d=blk({id:S.k++,kind:"att",par:n.id,ox:-20,oy:-120,x:n.x-20,y:n.y-120,name:"",d:0,type:"var",vk:"dist",role:"source",val:5,at:40,src:n.id,tag:""});
+S.nodes.push(d);S.edges.push({a:d.id,b:n.id,k:"link",w:"pos"});sel=d.id;GEN++;propsFor=undefined;nudge(.6);render();flash("Added a disturbance: it adds 5 at the input 40 s into a run. Press R and watch the loop pull the PV back.");}
+function spliceOut(n){const ins=S.edges.filter(x=>isSig(x)&&x.b===n.id),outs=S.edges.filter(x=>isSig(x)&&x.a===n.id);S.edges=S.edges.filter(x=>x.a!==n.id&&x.b!==n.id);
+ins.forEach(i=>outs.forEach(o=>{const x={a:i.a,b:o.b,k:"link",w:o.pvIn!=null?"pos":(i.w==="neg")!==(o.w==="neg")?"neg":"pos"};if(i.fromSum!=null)x.fromSum=i.fromSum;if(o.pvIn!=null)x.pvIn=o.pvIn;S.edges.push(x);}));
+S.nodes=S.nodes.filter(m=>m.id!==n.id);}
+let CMPP=new Map();
+const label=n=>n.name||(n.type==="var"?autoName(n):SYM[n.type]||"");
+const isCtl=n=>n&&(n.type==="pid"||(n.type==="custom"&&n.base==="pid"));
+const baseOf=s=>s?(s.type==="custom"?s.base:s.type):null;
+
+function load(p){const names=S?S.names:DEF.slice();S={p,nodes:[],edges:[],k:0,names,v2:1};GEN++;const d=P[p];
+d.pts.forEach(([x,y])=>S.nodes.push(blk({id:S.k++,kind:"main",x,y,name:"",d:0})));const m=S.nodes;
+if(d.sig&&!d.casc){const[a,b,c,p,t]=m;setObj(p,"proc");p.name="Heat exchanger";setObj(a,"sp");setObj(b,"ctl");setObj(c,"fce");c.name="Steam valve";setObj(t,"tx");t.role="terminus";
+S.edges.push({a:a.id,b:b.id,k:"link",w:"pos"},{a:b.id,b:c.id,k:"link",w:"pos"},{a:c.id,b:p.id,k:"link",w:"pos"},{a:p.id,b:t.id,k:"link",w:"pos"},{a:t.id,b:b.id,k:"link",w:"neg"});}
+else if(d.casc){const[sp,c1,c2,v,p1,p2,t1,t2]=m;
+setObj(p2,"proc");Object.assign(p2,{name:"Heat exchanger",qty:"temperature",K:2,tau:8,th:1});
+setObj(p1,"proc");Object.assign(p1,{name:"Steam line",qty:"flow",K:1,tau:1,th:0});
+setObj(sp,"sp");setObj(c1,"ctl");Object.assign(c1,{name:"Primary",tag:"TIC-101",Kp:1,Ti:20,Td:0});setObj(c2,"ctl");Object.assign(c2,{name:"Secondary",tag:"FIC-102",Kp:.5,Ti:2,Td:0});
+setObj(v,"fce");Object.assign(v,{name:"Steam valve",tag:"FV-102"});setObj(t1,"tx");t1.tag="TT-101";t1.role="terminus";setObj(t2,"tx");setSensor(t2,"dpflow");Object.assign(t2,{tag:"FT-102",tau:.5});
+const L=(a,b,w)=>S.edges.push({a:a.id,b:b.id,k:"link",w:w||"pos"});L(sp,c1);L(c1,c2);L(c2,v);L(v,p1);L(p1,p2);L(p2,t1);L(t1,c1,"neg");L(p1,t2);L(t2,c2,"neg");}
+else{for(let i=0;i<m.length-1;i++)S.edges.push({a:m[i].id,b:m[i+1].id,k:"heavy"});if(d.ring)S.edges.push({a:m[m.length-1].id,b:m[0].id,k:"heavy"});}
+simReset();}
+/* maps saved before nodes were atomic: unfold any opened PID back to its block */
+function migrate(){if(S.v2)return;S.nodes.filter(n=>n.stash).forEach(e=>{const gid=e.id,gone=new Set(S.nodes.filter(n=>n.grp===gid&&n.id!==gid).map(n=>n.id));
+S.nodes=S.nodes.filter(n=>!gone.has(n.id));S.nodes[S.nodes.indexOf(e)]=blk(Object.assign(e.stash,{x:e.x,y:e.y}));
+S.edges=S.edges.filter(x=>x.fromSum===gid||(x.inner!==gid&&!gone.has(x.a)&&!gone.has(x.b)));S.edges.forEach(x=>{if(x.fromSum===gid){x.a=gid;delete x.fromSum;}});});S.v2=1;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({S,cap,showSock,grav2:gravity}));}catch(e){}}
+function restore(){try{const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r&&r.S&&Array.isArray(r.S.nodes)&&P[r.S.p]){S=r.S;S.nodes.forEach(blk);migrate();if(!Array.isArray(S.names))S.names=DEF.slice();cap=r.cap||2;showSock=r.showSock!==false;gravity=r.grav2===true;GEN++;return true;}}catch(e){}return false;}
+function push(){hist.push(JSON.stringify(S));if(hist.length>120)hist.shift();fut=[];}
+function undo(){if(!hist.length)return;fut.push(JSON.stringify(S));S=JSON.parse(hist.pop());GEN++;linkFrom=null;sel=null;propsFor=undefined;render();}
+function redo(){if(!fut.length)return;hist.push(JSON.stringify(S));S=JSON.parse(fut.pop());GEN++;linkFrom=null;sel=null;propsFor=undefined;render();}
+
+const get=id=>S.nodes.find(n=>n.id===id);
+const mains=()=>S.nodes.filter(n=>n.kind==="main");
+const dep=n=>n?(n.d||0):0;
+const ring=()=>P[S.p].ring?mains().slice(0,P[S.p].pts.length):null;
+const isSig=e=>e.k==="link"&&(e.w==="pos"||e.w==="neg");
+const sigEdges=()=>S.edges.filter(isSig);
+function cen(){const m=mains();if(!m.length)return{x:340,y:260};return{x:m.reduce((s,n)=>s+n.x,0)/m.length,y:m.reduce((s,n)=>s+n.y,0)/m.length};}
+function inPoly(p,pts){let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if(((a.y>p.y)!==(b.y>p.y))&&(p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x))c=!c;}return c;}
+const fmt=v=>{const a=Math.abs(v);return a>=1000?v.toExponential(1):a>=100?v.toFixed(0):a>=10?v.toFixed(1):v.toFixed(2);};
+const num=v=>+(+v).toPrecision(4);
+const grpOf=n=>{if(n&&n.grp!=null){const g=get(n.grp);if(g&&g.stash)return g;}return null;};
+const dname=n=>{const g=grpOf(n);return g?(g.stash.name||TNAME[g.stash.type]):(label(n)||"block");};
+
+/* PID forms: everything reduces to parallel coefficients P, I (per s), D (s) */
+function coef(n){if(n.form==="parallel")return{P:+n.Kp,I:+n.Ki,D:+n.Kd};
+if(n.form==="series"){const f=n.Ti>0?1+n.Td/n.Ti:1;return{P:n.Kp*f,I:n.Ti>0?n.Kp/n.Ti:0,D:n.Kp*n.Td};}
+return{P:+n.Kp,I:n.Ti>0?n.Kp/n.Ti:0,D:n.Kp*n.Td};}
+function toIdeal(c){return{Kc:c.P,Ti:c.I>0&&c.P?c.P/c.I:0,Td:c.P?c.D/c.P:0};}
+function toSeries(c){const d=toIdeal(c);if(!d.Ti)return{Kc:d.Kc,Ti:0,Td:d.Td};const r=1-4*d.Td/d.Ti;if(r<-1e-9)return null;const s=Math.sqrt(Math.max(0,r)),Ti=d.Ti/2*(1+s),Td=d.Ti/2*(1-s);return{Kc:d.Kc*Ti/d.Ti,Ti,Td};}
+function applyCoef(n,c,form){if(form==="parallel"){n.Kp=num(c.P);n.Ki=num(c.I);n.Kd=num(c.D);}else if(form==="series"){const s=toSeries(c);if(!s)return false;n.Kp=num(s.Kc);n.Ti=num(s.Ti);n.Td=num(s.Td);}else{const d=toIdeal(c);n.Kp=num(d.Kc);n.Ti=num(d.Ti);n.Td=num(d.Td);}n.form=form;return true;}
+function params(n,noTag){const tg=n.tag&&!noTag?n.tag+" · ":"",t=n.type;
+if(n.role==="source")return`step to ${num(n.val)}${n.at>0?` at ${num(n.at)} s`:""}`;if(t==="var"||t==="port")return"";
+if(t==="tx"){const sn=SENS[n.sensor]||SENS.rtd;return tg+`${sn.n} ${num(n.lo)}–${num(n.hi)} ${n.unit||sn.u}${n.tau>0?` · τ ${num(n.tau)} s`:""}${n.th>0?` · θ ${num(n.th)} s`:""}`;}
+if(t==="fce"){const fe=FCE[n.ftype]||FCE.valve;return tg+`${fe.char?`${CHARN[n.char||"linear"]}, ${n.fail==="fo"?"fail open":"fail closed"}`:fe.n} · K ${num(n.K)}${n.tau>0?` · τ ${num(n.tau)} s`:""}`;}
+if(t==="custom"){const f=n.fit||{};if(n.base!=="pid")return tg+`${f.name||"Custom"} · K ≈ ${num(f.K||0)}${f.integ?"/s":""}${f.lag>0?` · lag ≈ ${num(f.lag)} s`:""}`;
+return tg+`${f.name||"PID"} – Custom ≈ ${ctlText(f)}${n.T>0?` · T ${num(n.T)} s`:""}${n.mode==="manual"?` · MAN ${num(n.co)}`:""}`;}
+if(t==="pid"){const x=[];if(n.action==="direct")x.push("direct");if(n.form!=="series"&&n.struct!=="pid")x.push(n.struct.toUpperCase());if(n.T>0)x.push(`T ${num(n.T)} s`);if(n.mode==="manual")x.push(`MAN ${num(n.co)}`);
+const base=n.form==="parallel"?`Kp ${num(n.Kp)} · Ki ${num(n.Ki)} · Kd ${num(n.Kd)}`:`${n.form==="series"?"series ":""}Kc ${num(n.Kp)} · Ti ${n.Ti>0?num(n.Ti)+" s":"off"} · Td ${n.Td>0?num(n.Td)+" s":"off"}`;return tg+base+(x.length?" · "+x.join(" · "):"");}
+if(t==="sum")return tg.replace(/ · $/,"");if(t==="gain")return tg+`K ${num(n.K)}`;if(t==="int")return tg+`K ${num(n.K)}/s`;if(t==="der")return tg+`K ${num(n.K)} s`+(n.tau>0?` · filter ${num(n.tau)} s`:"");
+if(t==="lag")return tg+`τ ${num(n.tau)} s`;if(t==="dead")return tg+`θ ${num(n.th)} s`;if(DISC.has(t))return tg+`T ${num(n.T)} s`;
+const p=[t==="integ"?`K ${num(n.K)}/s`:`K ${num(n.K)}`];if(n.tau>0)p.push(`τ ${num(n.tau)} s`);if(n.tau2>0&&t!=="integ")p.push(`τ₂ ${num(n.tau2)} s`);if(n.th>0)p.push(`θ ${num(n.th)} s`);return tg+p.join(" · ");}
+function ctlText(f){const d=toIdeal({P:f.P||0,I:f.I||0,D:f.D||0});return`Kc ${num(d.Kc)} · Ti ${d.Ti>0?num(d.Ti)+" s":"off"} · Td ${Math.abs(d.Td)>1e-9?num(d.Td)+" s":"off"}`;}
+const kindName=n=>n.type==="custom"?(n.base==="pid"?`${(n.fit&&n.fit.name)||"PID"} – Custom, ${n.net?n.net.nodes.length:0} nodes`:`${OBJ[objOf(n)].toLowerCase()} – custom, ${n.net?n.net.nodes.length:0} nodes`):n.type==="pid"?`PID, ${FORM[n.form]}${n.form!=="series"&&n.struct!=="pid"?", "+STRUCT[n.struct]:""}${n.T>0?`, digital T ${num(n.T)} s`:""}${n.action==="direct"?", direct acting":""}`:n.type==="tx"?`transmitter, ${(SENS[n.sensor]||SENS.rtd).n}`:n.type==="fce"?(FCE[n.ftype]||FCE.valve).n.toLowerCase():n.type==="var"?`variable, ${VKL[n.vk||"plain"]}`:n.type==="block"||n.type==="integ"?`process, ${PTYPE[ptypeOf(n)].n.toLowerCase()}`:TNAME[n.type]||"block";
+
+const ctx=document.createElement("canvas").getContext("2d");
+function tw(t,f){ctx.font=f;return ctx.measureText(t).width;}
+function size(n){const lab=label(n);
+if(n.kind==="center")return{w:88,h:88,rx:44};
+if(n.type==="sum"&&!n.name)return{w:34,h:34,rx:17,r:"r-part",x:"x-part",circle:1};
+if(n.type==="var"&&n.kind!=="part")return{w:Math.max(64,tw(lab,"500 12px Inter")+26),h:26,rx:13,r:n.role==="source"?"r-sp":"r-var",x:"x-var"};
+if(n.kind==="part"||ATOM.includes(n.type)||n.type==="port"){const d=DISC.has(n.type);return{w:Math.max(56,tw(lab,"500 13px Inter")+22),h:30,r:d?"r-disc":"r-part",x:d?"x-disc":"x-part",rx:6};}
+const blank=!n.name,lb=n.name||"name";
+const ob=objOf(n);if(!blank&&(ob==="ctl"||ob==="tx"||ob==="fce"))return{w:Math.max(110,tw(lb,"500 15px Inter")+30),h:36,r:ob==="ctl"?"r-pid":"r-"+ob,x:ob==="ctl"?"x-pid":"x-"+ob,rx:ob==="ctl"?4:6};
+if(n.kind==="main"||n.kind==="free")return{w:Math.max(110,tw(lb,"500 16px Newsreader")+28),h:36,r:blank?"r-blank":"r-main",x:blank?"x-blank":"x-main",rx:8};
+if(n.kind==="rider")return{w:Math.max(110,tw(lb,"14px Inter")+26),h:32,r:blank?"r-blank":"r-rider",x:blank?"x-blank":"x-rider",rx:7};
+if(n.kind==="tack")return{w:Math.max(84,tw(lb,"12px Inter")+20),h:26,r:blank?"r-blank":"r-tack",x:blank?"x-blank":"x-tack",rx:6};
+const d=dep(n);if(d<=1)return{w:Math.max(96,tw(lb,"14px Inter")+24),h:30,r:blank?"r-blank":"r-corner",x:blank?"x-blank":"x-corner",rx:6};
+return{w:Math.max(d===2?84:74,tw(lb,"12px Inter")+20),h:d===2?26:24,r:blank?"r-blank":"r-corner",x:blank?"x-blank":"x-small",rx:5};}
+function crowded(p){return S.nodes.some(n=>{if(n.kind==="center")return Math.hypot(n.x-p.x,n.y-p.y)<54;const z=size(n);return Math.abs(n.x-p.x)<z.w/2+8&&Math.abs(n.y-p.y)<z.h/2+22;});}
+
+function shoulderPoint(A,B,s){const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,h=Math.max(50,.32*L);return{x:(A.x+B.x)/2+nx*s*h,y:(A.y+B.y)/2+ny*s*h};}
+function tackPoint(n,C){let dx=n.x-C.x,dy=n.y-C.y,l=Math.hypot(dx,dy);if(l<1){dx=0;dy=-1;l=1;}return{x:n.x+dx/l*84,y:n.y+dy/l*84};}
+function sockets(){const d=P[S.p],C=cen(),out=[];capped=0;
+/* Space-dragging an object on the map: a + on every signal line it isn't already on, to graft a copy into */
+if(drag&&drag.src==="node"&&drag.regrow&&!drag.part&&get(drag.id)){const me=outerOf(get(drag.id)),seen=new Set();
+S.edges.forEach(e=>{if(e.inner!=null||!isSig(e))return;const A=get(e.a),B=get(e.b);if(!A||!B)return;const oa=outerOf(A),ob=outerOf(B);if(oa===me||ob===me||oa===ob)return;
+const key=oa.id+">"+ob.id;if(seen.has(key))return;seen.add(key);const bd=bend(e,A,B),M=bd?{x:(bd.S.x+2*bd.c.x+bd.E.x)/4,y:(bd.S.y+2*bd.c.y+bd.E.y)/4}:{x:(A.x+B.x)/2,y:(A.y+B.y)/2};
+out.push({t:"ins",x:M.x,y:M.y,edge:e,gid:null,outer:true});});}
+/* inside the opened block that holds the selection: + on each line inserts a node in series, + beside it grows a parallel branch */
+const dn=drag&&drag.src==="node"&&drag.moved?get(drag.id):null,dpart=dn&&dn.grp!=null&&dn.id!==dn.grp?dn:null;
+const gq=dpart?dpart.grp:drag&&drag.src==="pal"?drag.gid:hoverG,gid=gq!=null&&get(gq)&&get(gq).stash?gq:null;
+if(gid!=null){const free=p=>!S.nodes.some(n=>n!==dpart&&Math.hypot(n.x-p.x,n.y-p.y)<22);
+const sn=!dpart&&sel!=null&&sel!==gid?get(sel):null,foc=sn&&sn.grp===gid?sn:null;
+S.edges.forEach(e=>{if(e.inner!==gid||e.tap||e.subOf!=null||e.fromSub!=null||!isSig(e))return;if(foc&&e.a!==foc.id&&e.b!==foc.id)return;const A=get(e.a),B=get(e.b);if(!A||!B)return;
+const ib=IB.get(e);if(ib){if(free(ib.M))out.push({t:"ins",x:ib.M.x,y:ib.M.y,edge:e,gid});const Q={x:ib.M.x+26,y:ib.M.y+18};if(free(Q))out.push({t:"par",x:Q.x,y:Q.y,edge:e,gid});return;}
+const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,M={x:(A.x+B.x)/2,y:(A.y+B.y)/2};
+if(L>70&&free(M))out.push({t:"ins",x:M.x,y:M.y,edge:e,gid});const Q={x:M.x+nx*38,y:M.y+ny*38};if(free(Q))out.push({t:"par",x:Q.x,y:Q.y,edge:e,gid});});
+/* the selected node can also branch off a new line of its own, or carry on past the block's output */
+if(foc&&foc.part!=="PV"){const z=size(foc),last=outOf(gid)===foc.id,F=last?{x:foc.x+z.w/2+44,y:foc.y}:{x:foc.x+z.w/2+30,y:foc.y+z.h/2+34};if(free(F))out.push({t:"fork",x:F.x,y:F.y,from:foc.id,gid,last});}}
+return out;}
+function grow(sk,name){if(sk.t==="ins"||sk.t==="par"||sk.t==="fork")return growInner(sk,name);const n=blk({id:S.k++,x:sk.x,y:sk.y,name:name||"",d:0});
+if(sk.t==="corner"){Object.assign(n,{kind:"corner",ea:sk.ea,eb:sk.eb,s:sk.s,d:sk.d});S.edges.push({a:sk.ea,b:n.id,k:"thin",opp:sk.eb,d:sk.d},{a:n.id,b:sk.eb,k:"thin",opp:sk.ea,d:sk.d});}
+else if(sk.t==="tack"){n.kind="tack";n.par=sk.par;n.d=dep(get(sk.par));}
+else if(sk.t==="extend"){n.kind="main";S.edges.push({a:sk.from,b:n.id,k:"heavy"});}
+else n.kind=sk.t;
+S.nodes.push(n);nudge(1);return n;}
+function removeNode(id){const gone=new Set([id]);let ch=true;while(ch){ch=false;S.nodes.forEach(n=>{if(gone.has(n.id))return;if((n.kind==="corner"&&(gone.has(n.ea)||gone.has(n.eb)))||((n.kind==="tack"||n.kind==="att")&&gone.has(n.par)))
+{gone.add(n.id);ch=true;}});}
+S.nodes=S.nodes.filter(n=>!gone.has(n.id));S.edges=S.edges.filter(e=>!gone.has(e.a)&&!gone.has(e.b));nudge(.8);}
+
+/* opening a block into nodes. A spec lists the first node (it keeps the block's id and place), the parts, the wiring between them, taps from the PV, and which node is the output */
+/* the controller opens with its own inputs: SP (the first node) and PV meet at the comparator C, whose signs are the action */
+function pidSpec(n){const sp=pidCore(n),sg=n.action==="direct"?-1:1,ren=k=>k==="e"?"C":k;sp.edges=sp.edges.map(([a,b,x])=>[ren(a),ren(b),x]);
+sp.parts.unshift({key:"PV",type:"port",name:"PV"},{key:"C",type:"sum",name:""});sp.edges.unshift(["e","C",sg],["PV","C",-sg]);
+sp.taps.forEach(([k,x])=>sp.edges.push(["PV",k,x*sg]));sp.taps=[];sp.e={type:"port",name:"SP",K:1,tau:0,th:0,T:0};return sp;}
+function pidCore(n){const c=coef(n),T=+n.T||0,st=n.form==="series"?"pid":(n.struct||"pid"),onPV={P:st==="i-pd",D:st!=="pid"};
+const parts=[],edges=[],taps=[],add=(key,o)=>parts.push(Object.assign({key},o)),E=(a,b,s)=>edges.push([a,b,s||1]);
+const e={type:"sum",name:"",K:1,tau:0,th:0,T:0};
+if(T>0){const Kp=c.P,KiD=c.I*T,KdD=c.D/T,vel=n.alg==="velocity",src=k=>onPV[k]?"Sy":"Se",sg=k=>onPV[k]?-1:1;
+add("Se",{type:"samp",T});E("e","Se");if((onPV.P&&Kp)||(onPV.D&&KdD)){add("Sy",{type:"samp",T});taps.push(["Sy",1]);}
+add("S",{type:"sum"});
+if(KiD){add("KI",{type:"gain",name:"Ki·T",K:num(KiD)});E("Se","KI");if(vel)E("KI","S");else{add("AI",{type:"acc",T});E("KI","AI");E("AI","S");}}
+if(Kp){add("KP",{type:"gain",name:"Kp",K:num(Kp)});if(vel){add("DP",{type:"diff",T});E(src("P"),"DP");E("DP","KP");}else E(src("P"),"KP");E("KP","S",sg("P"));}
+if(KdD){add("KD",{type:"gain",name:"Kd/T",K:num(KdD)});add("D1",{type:"diff",T});E(src("D"),"D1");if(vel){add("D2",{type:"diff",T});E("D1","D2");E("D2","KD");}else E("D1","KD");E("KD","S",sg("D"));}
+let out="S";if(vel){add("ACC",{type:"acc",T});E("S","ACC");out="ACC";}add("DA",{type:"zoh",T});E(out,"DA");
+return{e,parts,edges,taps,out:"DA"};}
+if(n.form==="series"){add("Kc",{type:"gain",name:"Kc",K:n.Kp});add("S1",{type:"sum"});E("e","Kc");E("Kc","S1");
+if(n.Ti>0){add("I",{type:"int",name:"I ∫",K:num(1/n.Ti)});E("Kc","I");E("I","S1");}
+let out="S1";if(n.Td>0){add("S2",{type:"sum"});add("D",{type:"der",name:"D d/dt",K:n.Td,tau:num(toIdeal(c).Td/10)});E("S1","S2");E("S1","D");E("D","S2");out="S2";}
+return{e,parts,edges,taps,out};}
+const ideal=n.form!=="parallel",d=toIdeal(c);add("S",{type:"sum"});
+if(ideal){if(onPV.P)taps.push(["S",-1]);else E("e","S");}
+else if(c.P){add("P",{type:"gain",name:"P",K:num(c.P)});if(onPV.P){taps.push(["P",1]);E("P","S",-1);}else{E("e","P");E("P","S");}}
+if(c.I>0){add("I",{type:"int",name:"I ∫",K:num(ideal?1/d.Ti:c.I)});E("e","I");E("I","S");}
+if(c.D>0){add("D",{type:"der",name:"D d/dt",K:num(ideal?d.Td:c.D),tau:num(d.Td/10)});if(onPV.D){taps.push(["D",1]);E("D","S",-1);}else{E("e","D");E("D","S");}}
+let out="S";if(ideal){add("Kc",{type:"gain",name:"Kc",K:num(d.Kc)});E("S","Kc");out="Kc";}
+return{e,parts,edges,taps,out};}
+function procSpec(n){const parts=[],edges=[],add=(key,o)=>parts.push(Object.assign({key},o));let last="e";
+if(n.type==="integ"){add("I",{type:"int",K:1});edges.push([last,"I",1]);last="I";}
+if(n.tau>0){add("L",{type:"lag",tau:n.tau});edges.push([last,"L",1]);last="L";}
+if(n.tau2>0&&n.type!=="integ"){add("L2",{type:"lag",tau:n.tau2});edges.push([last,"L2",1]);last="L2";}
+if(n.th>0){add("Dt",{type:"dead",th:n.th});edges.push([last,"Dt",1]);last="Dt";}
+return{e:{type:"gain",name:"",K:n.K,tau:0,th:0,T:0},parts,edges,taps:[],out:last};}
+function layoutGroup(gid){const e=get(gid);if(!e)return;const mem=S.nodes.filter(n=>n.grp===gid&&n.id!==gid),inner=S.edges.filter(x=>x.inner===gid&&!x.tap&&!x.fb),dp=new Map([[gid,0]]);mem.forEach(n=>dp.set(n.id,n.part==="PV"?0:1));
+/* a loop inside the block (a reset feedback, say) must not push its nodes column after column: walk from the inputs and leave out every line that turns back */
+const src=x=>x.a,adj=new Map();inner.forEach(x=>{const a=src(x);if(!dp.has(a)||!dp.has(x.b))return;if(!adj.has(a))adj.set(a,[]);adj.get(a).push(x);});
+const back=new Set(),st=new Map(),walk=id=>{st.set(id,1);(adj.get(id)||[]).forEach(x=>{const s=st.get(x.b);if(s===1)back.add(x);else if(!s)walk(x.b);});st.set(id,2);};
+walk(gid);mem.filter(n=>n.part==="PV").forEach(n=>{if(!st.get(n.id))walk(n.id);});mem.forEach(n=>{if(!st.get(n.id))walk(n.id);});
+const fwd=inner.filter(x=>!back.has(x));for(let i=0;i<=mem.length;i++)fwd.forEach(x=>{const a=src(x);if(dp.has(a)&&dp.has(x.b)&&dp.get(x.b)<dp.get(a)+1)dp.set(x.b,dp.get(a)+1);});
+const rows=new Map();mem.forEach(n=>{const d=dp.get(n.id);if(!rows.has(d))rows.set(d,[]);rows.get(d).push(n);});
+/* left to right: one column per step from the inputs, columns spaced by their widest node */
+const cols=[...rows.keys()].sort((a,b)=>a-b),cx=new Map();let px=0,pw=size(e).w;
+cols.forEach((d,k)=>{const w=Math.max(...rows.get(d).map(n=>size(n).w),d===0?size(e).w:0);if(d===0){cx.set(d,0);pw=Math.max(pw,w);return;}px+=Math.max(110,(pw+w)/2+46);cx.set(d,px);pw=w;});
+rows.forEach((arr,d)=>arr.forEach((n,i)=>{if(d===0){n.ox=0;n.oy=74*(i+1);return;}n.ox=cx.get(d);n.oy=(i-(arr.length-1)/2)*64;}));
+/* a line that skips a column must not run behind a node in that column: step such nodes aside */
+const pos=id=>id===gid?{x:0,y:0,d:0}:{x:get(id).ox,y:get(id).oy,d:dp.get(id)};fwd.forEach(x=>{const a0=x.a;if(!dp.has(a0)||!dp.has(x.b))return;const A=pos(a0),B=pos(x.b);if(B.d-A.d<2)return;
+mem.forEach(n=>{const d=dp.get(n.id);if(d<=A.d||d>=B.d)return;const t=(d-A.d)/(B.d-A.d),ly=A.y+(B.y-A.y)*t;if(Math.abs(n.oy-ly)<34)n.oy=ly+(n.oy>=ly?1:-1)*0+58;});});
+/* a node only the return line passes through sits below, clear of the line that leaves the block */
+{const o=outOf(gid),on=o!=null&&get(o);if(on){const oy=o===gid?0:on.oy,seen=new Set([o]),q=[o];while(q.length){const i=q.pop();fwd.forEach(x=>{if(x.a===i&&!seen.has(x.b)){seen.add(x.b);q.push(x.b);}});}
+mem.forEach(n=>{if(n.id!==o&&seen.has(n.id)&&Math.abs(n.oy-oy)<60)n.oy=oy+72;});}}
+rows.forEach((arr,d)=>{if(d===0)return;arr.sort((p,q)=>p.oy-q.oy);for(let i=1;i<arr.length;i++){const gap=(size(arr[i-1]).h+size(arr[i]).h)/2+22;if(arr[i].oy<arr[i-1].oy+gap)arr[i].oy=arr[i-1].oy+gap;}});
+/* a transmitter carries the PV back along the return path, so it reads right to left */
+if(objOf(e.stash)==="tx")mem.forEach(n=>{n.ox=-n.ox;});
+mem.forEach(n=>{n.x=e.x+n.ox;n.y=e.y+n.oy;});}
+/* a single node opened into its formula, outside any block: its parts sit to the right of it */
+function layoutSub(rid){const r=get(rid),mem=S.nodes.filter(n=>n.sub===rid&&n.id!==rid),dp=new Map([[rid,0]]);mem.forEach(n=>dp.set(n.id,1));
+const ed=S.edges.filter(x=>x.subOf===rid&&!x.fb);for(let i=0;i<=mem.length;i++)ed.forEach(x=>{if(dp.has(x.a)&&dp.has(x.b)&&dp.get(x.b)<dp.get(x.a)+1)dp.set(x.b,dp.get(x.a)+1);});
+const rows=new Map();mem.forEach(n=>{const d=dp.get(n.id);if(!rows.has(d))rows.set(d,[]);rows.get(d).push(n);});
+rows.forEach((arr,d)=>arr.forEach((n,i)=>{n.ox=d*100;n.oy=-64+(i-(arr.length-1)/2)*56;n.x=r.x+n.ox;n.y=r.y+n.oy;}));}
+function expand(n){if(n.role==="source"||n.grp!=null||n.sub!=null)return;if(n.type==="custom")return expandCustom(n);
+const spec=n.type==="pid"?pidSpec(n):procSpec(n);if(!spec.parts.length){flash("Nothing to open: this block is a single gain.");return;}
+push();const gid=n.id,idx=S.nodes.indexOf(n),stash=JSON.parse(JSON.stringify(n));delete stash.pin;
+const e=blk(Object.assign({},n,spec.e,{grp:gid,stash,part:"e",mode:"auto",form:"ideal",struct:"pid"}));delete e.pin;S.nodes[idx]=e;
+const ids={e:gid};spec.parts.forEach(p=>{const m=blk(Object.assign({id:S.k++,kind:"part",x:e.x,y:e.y,name:"",d:9,grp:gid,K:1,tau:0,th:0,T:0},p,{part:p.key}));delete m.key;S.nodes.push(m);ids[p.key]=m.id;});
+spec.edges.forEach(([a,b,s])=>S.edges.push({a:ids[a],b:ids[b],k:"link",w:s<0?"neg":"pos",inner:gid}));
+const ys=negSrc(gid);
+spec.taps.forEach(([k,s])=>ys.forEach(y=>S.edges.push({a:y,b:ids[k],k:"link",w:s<0?"neg":"pos",inner:gid,tap:1})));
+e.gout=ids[spec.out];if(spec.out!=="e")S.edges.forEach(x=>{if(x.inner==null&&isSig(x)&&x.a===gid){x.a=ids[spec.out];x.fromSum=gid;}});
+if(n.role==="terminus"&&spec.out!=="e"){e.role=null;get(ids[spec.out]).role="terminus";}
+if(ids.PV!=null)pvRewire(gid,ids.PV);layoutGroup(gid);afterOpen(gid,ids.PV!=null&&!ys.length);}
+/* the PV line from outside now enters the PV input node, as a plain signal; folding puts it back */
+function pvRewire(gid,pv){S.edges.forEach(x=>{if(x.inner==null&&isSig(x)&&x.b===gid&&x.w==="neg"){x.b=pv;x.w="pos";x.pvIn=gid;}});}
+const negSrc=gid=>S.edges.filter(x=>x.inner==null&&isSig(x)&&x.b===gid&&x.w==="neg").map(x=>x.a);
+function afterOpen(gid,noPV){GEN++;sel=gid;propsFor=undefined;simReset();render();fit();render();makeRoom();
+flash(noPV?"Opened. It has no PV input yet, so the nodes that read the PV are unconnected.":"Opened into nodes. Hover inside it for its node types and drag one onto a + to splice it in; double-click a node to type its value. E folds the block.");}
+function expandCustom(n){const net=n.net;if(!net)return;push();const gid=n.id,idx=S.nodes.indexOf(n),stash=JSON.parse(JSON.stringify(n));delete stash.pin;delete stash.net;
+const eN=net.nodes.find(m=>m.id==="E")||{type:"sum"};
+const e=blk(Object.assign({},n,JSON.parse(JSON.stringify(eN)),{id:gid,x:n.x,y:n.y,grp:gid,stash,part:"e",mode:"auto",kind:n.kind,name:eN.name||""}));["net","fit","base","pin"].forEach(k=>delete e[k]);S.nodes[idx]=e;
+const vert=(()=>{const xs=net.nodes.map(m=>m.ox||0),ys=net.nodes.map(m=>m.oy||0);return Math.max(...ys)-Math.min(...ys)>Math.max(...xs)-Math.min(...xs)+40;})();
+const map={E:gid};net.nodes.forEach(m=>{if(m.id==="E")return;const id=S.k++;map[m.id]=id;S.nodes.push(blk(Object.assign(JSON.parse(JSON.stringify(m)),{id,grp:gid,kind:"part",d:9,x:n.x+(m.ox||0),y:n.y+(m.oy||0)})));});
+net.edges.forEach(x=>{const o={a:map[x.a],b:map[x.b],k:"link",w:x.w,inner:gid};if(x.fb)o.fb=1;S.edges.push(o);});
+const ys=negSrc(gid);net.taps.forEach(t=>ys.forEach(y=>S.edges.push({a:y,b:map[t.b],k:"link",w:t.w,inner:gid,tap:1})));
+if(vert)layoutGroup(gid);const out=map[net.out];e.gout=out;if(out!==gid)S.edges.forEach(x=>{if(x.inner==null&&isSig(x)&&x.a===gid){x.a=out;x.fromSum=gid;}});
+if(n.role==="terminus"&&out!==gid){e.role=null;get(out).role="terminus";}
+if(net.pv!=null&&map[net.pv]!=null)pvRewire(gid,map[net.pv]);afterOpen(gid,(net.taps.length||net.pv!=null)&&!ys.length);}
+/* one node opened into the operations it is made of */
+function atomSpec(n){const t=n.type;
+if(t==="diff")return{e:{type:"sum"},parts:[{key:"Z",type:"delay",T:n.T},{key:"S",type:"sum"}],edges:[["e","S",1],["e","Z",1],["Z","S",-1]],out:"S"};
+if(t==="acc")return{e:{type:"sum"},parts:[{key:"Z",type:"delay",T:n.T}],edges:[["e","Z",1],["Z","e",1,1]],out:"e"};
+if(t==="lag"&&n.tau>0)return{e:{type:"sum"},parts:[{key:"G",type:"gain",name:"1/τ",K:num(1/n.tau)},{key:"I",type:"int",K:1}],edges:[["e","G",1],["G","I",1],["I","e",-1,1]],out:"I"};
+if(t==="der"&&n.tau>0&&+n.K)return{e:{type:"sum"},parts:[{key:"G",type:"gain",name:"K/τ",K:num(n.K/n.tau)},{key:"I",type:"int",name:"∫ ÷ K",K:num(1/n.K)}],edges:[["e","G",1],["G","I",1],["I","e",-1,1]],out:"G"};
+return null;}
+function expandAtom(n){const sp=atomSpec(n);if(!sp)return false;push();const rid=n.id,g=n.grp;n.subStash={type:n.type,K:n.K,tau:n.tau,th:n.th,T:n.T,name:n.name};
+Object.assign(n,{type:sp.e.type,name:"",sub:rid});const ids={e:rid};
+sp.parts.forEach(p=>{const m=blk(Object.assign({id:S.k++,kind:"part",x:n.x,y:n.y,name:"",d:9,K:1,tau:0,th:0,T:0},p,{part:"s"+p.key,sub:rid}));if(g!=null)m.grp=g;delete m.key;S.nodes.push(m);ids[p.key]=m.id;});
+if(sp.out!=="e"){S.edges.forEach(x=>{if(isSig(x)&&x.a===rid){x.a=ids[sp.out];x.fromSub=rid;}});if(n.role==="terminus"){n.role=null;get(ids[sp.out]).role="terminus";}}
+sp.edges.forEach(([a,b,s,fb])=>{const x={a:ids[a],b:ids[b],k:"link",w:s<0?"neg":"pos",subOf:rid};if(g!=null)x.inner=g;if(fb)x.fb=1;S.edges.push(x);});
+if(g!=null)layoutGroup(g);else layoutSub(rid);GEN++;sel=rid;propsFor=undefined;simReset();nudge(.5);render();
+flash(`${SYM[n.subStash.type]} opened into its formula, ${FX[n.subStash.type]}. Press E on any of these nodes to fold it back.`);return true;}
+function collapseAtom(rid,quiet){const r=get(rid);if(!r||r.sub!==rid)return;if(!quiet)push();const s=r.subStash,mem=S.nodes.filter(n=>n.sub===rid&&n.id!==rid),Pt=k=>mem.find(n=>n.part==="s"+k);
+if(s.type==="diff"||s.type==="acc"){if(Pt("Z"))s.T=num(Pt("Z").T);}
+else if(s.type==="lag"){if(Pt("G")&&+Pt("G").K)s.tau=num(1/Pt("G").K);}
+else if(s.type==="der"){if(Pt("I")&&+Pt("I").K){s.K=num(1/Pt("I").K);if(Pt("G")&&+Pt("G").K)s.tau=num(s.K/Pt("G").K);}}
+const term=mem.some(n=>n.role==="terminus");Object.assign(r,s);delete r.sub;delete r.subStash;if(term)r.role="terminus";
+const gone=new Set(mem.map(n=>n.id));S.nodes=S.nodes.filter(n=>!gone.has(n.id));
+S.edges=S.edges.filter(x=>x.subOf!==rid&&!gone.has(x.b)&&(!gone.has(x.a)||x.fromSub===rid));S.edges.forEach(x=>{if(x.fromSub===rid){x.a=rid;delete x.fromSub;}});
+if(!quiet){if(r.grp!=null)layoutGroup(r.grp);GEN++;sel=rid;propsFor=undefined;simReset();nudge(.5);render();flash(`Folded back into ${SYM[s.type]}.`);}}
+function growInner(sk,name){if(sk.t==="fork")return forkInner(sk,name);const e=sk.edge,g=sk.gid,G=get(g),i=S.edges.indexOf(e);if(!G||i<0)return null;
+const n=blk({id:S.k++,kind:"part",part:"x",grp:g,type:"gain",K:sk.t==="ins"?1:0,x:sk.x,y:sk.y,ox:sk.x-G.x,oy:sk.y-G.y,name:name||"",d:9});S.nodes.push(n);
+const a={a:e.a,b:n.id,k:"link",w:"pos",inner:g},b={a:n.id,b:e.b,k:"link",w:e.w,inner:g};if(e.fb)b.fb=1;if(sk.t==="ins")S.edges.splice(i,1);S.edges.push(a,b);
+layoutGroup(g);GEN++;nudge(.4);flash(sk.t==="ins"?"Inserted a gain of 1 in series. Set its value, or change its type in the panel.":"Grew a parallel branch: a gain of 0, so nothing changes until you set its K or type.");return n;}
+/* a new line out of one node: past the block's output it becomes the new output, otherwise a side branch */
+function forkInner(sk,name){const g=sk.gid,G=get(g),A=get(sk.from);if(!G||!A)return null;
+const n=blk({id:S.k++,kind:"part",part:"x",grp:g,type:"gain",K:1,x:sk.x,y:sk.y,ox:sk.x-G.x,oy:sk.y-G.y,name:name||"",d:9});S.nodes.push(n);S.edges.push({a:A.id,b:n.id,k:"link",w:"pos",inner:g});
+if(sk.last){S.edges.forEach(x=>{if(x.inner==null&&isSig(x)&&x.a===A.id&&(x.fromSum===g||A.id===g)){x.a=n.id;x.fromSum=g;}});G.gout=n.id;}
+layoutGroup(g);GEN++;nudge(.4);flash(sk.last?"Carried on past the output: the block now sends out through this new gain of 1.":"Branched a new line off this node. Wire its end with Draw lines.");return n;}
+/* take a node out of an opened block, joining what fed it to what it fed */
+/* a copy of an object on the map, spliced into a signal line: what fed the line feeds the copy, the copy feeds what the line fed */
+function graftCopy(n,k){const e=k.edge,i=S.edges.indexOf(e);if(i<0)return null;const src=JSON.parse(JSON.stringify(n.stash||n));["grp","stash","pin","sub","subStash","gout"].forEach(f=>delete src[f]);
+const m=blk(Object.assign(src,{id:S.k++,kind:"main",x:k.x,y:k.y,role:n.role==="terminus"?null:src.role}));const ob=objOf(m);if(LETTER[ob]&&m.tag){const t=m.tag.match(/^([A-Z])/);m.tag=nextTag(LETTER[ob]);}
+S.nodes.push(m);S.edges.splice(i,1);const a={a:e.a,b:m.id,k:"link",w:"pos"};if(e.fromSum!=null)a.fromSum=e.fromSum;const b={a:m.id,b:e.b,k:"link",w:e.w};if(e.pvIn!=null)b.pvIn=e.pvIn;S.edges.push(a,b);return m;}
+function removeInner(n){const g=n.grp,G=get(g);if(!G||n.id===g)return false;if(n.type==="port"){flash(`The ${n.name||"input"} port stays while the block is open: it is where the signal comes in.`);return false;}
+const ins=S.edges.filter(x=>x.inner===g&&!x.tap&&x.b===n.id),outs=S.edges.filter(x=>x.inner===g&&!x.tap&&x.a===n.id);
+S.edges=S.edges.filter(x=>!(x.inner===g&&(x.a===n.id||x.b===n.id)));
+ins.forEach(i=>outs.forEach(o=>{if(S.edges.some(x=>x.inner===g&&x.a===i.a&&x.b===o.b))return;const x={a:i.a,b:o.b,k:"link",w:(i.w==="neg")!==(o.w==="neg")?"neg":"pos",inner:g};if(o.fb)x.fb=1;S.edges.push(x);}));
+const up=ins.length?ins[0].a:g;S.edges.forEach(x=>{if(x.inner==null&&x.a===n.id){x.a=up;if(up===g)delete x.fromSum;else x.fromSum=g;}});if(G.gout===n.id)G.gout=up;
+S.nodes=S.nodes.filter(m=>m.id!==n.id);layoutGroup(g);GEN++;return true;}
+const view=n=>n&&n.sub===n.id&&n.subStash?Object.assign({},n,n.subStash):n;
+function readBack(p,gid){const e=view(get(gid)),parts=S.nodes.filter(n=>n.grp===gid&&n.id!==gid&&!(n.sub!=null&&n.sub!==n.id)).map(view),Pt=k=>parts.find(n=>n.part===k),K=(k,d)=>Pt(k)?+Pt(k).K:d,inv=k=>Pt(k)&&+Pt(k).K?num(1/Pt(k).K):0;
+if(p.type==="pid"){const C=Pt("C");if(C){const x=S.edges.find(x=>x.inner===gid&&x.a===gid&&x.b===C.id);if(x)p.action=x.w==="neg"?"direct":"reverse";}if(p.T>0){const T=Pt("Se")&&+Pt("Se").T>0?+Pt("Se").T:+p.T,c={P:K("KP",0),I:K("KI",0)/T,D:K("KD",0)*T};p.T=num(T);if(!applyCoef(p,c,p.form))applyCoef(p,c,"ideal");}
+else if(p.form==="parallel"){p.Kp=num(K("P",0));p.Ki=num(K("I",0));p.Kd=num(K("D",0));}
+else{p.Kp=num(K("Kc",p.Kp));p.Ti=inv("I");p.Td=num(K("D",0));}}
+else{p.K=num(+e.K*(Pt("I")?+Pt("I").K:1));p.tau=Pt("L")?num(Pt("L").tau):0;p.th=Pt("Dt")?num(Pt("Dt").th):0;p.tau2=Pt("L2")?num(Pt("L2").tau):0;}
+return parts;}
+function stdOf(gid){const st=get(gid).stash,q=JSON.parse(JSON.stringify(st));q.type=baseOf(st);["net","fit","base"].forEach(k=>delete q[k]);if(q.type==="integ"||q.type==="block"){}readBack(q,gid);
+if(q.type==="block"&&S.nodes.some(n=>n.grp===gid&&n.part==="I"))q.type="integ";return{q,spec:q.type==="pid"?pidSpec(q):procSpec(q)};}
+/* does the opened block still match the standard layout for the values it holds? */
+function matches(gid){const e=get(gid);if(!e||!e.stash)return true;const{spec}=stdOf(gid);
+const mem=S.nodes.filter(n=>n.grp===gid&&n.id!==gid&&!(n.sub!=null&&n.sub!==n.id)),pk=new Map(mem.map(n=>[n.part,view(n)]));
+const close=(a,b)=>Math.abs((+a||0)-(+b||0))<=1e-3*Math.max(1,Math.abs(+a||0),Math.abs(+b||0));
+const ign=new Set(mem.filter(n=>n.part!=="x"&&!spec.parts.some(p=>p.key===n.part)&&PRIM[view(n).type]==="K"&&!+view(n).K).map(n=>n.id));
+if(mem.length-ign.size!==spec.parts.length)return false;const ev=view(e);if(ev.type!==spec.e.type)return false;if(ev.type==="gain"&&!close(ev.K,spec.e.K))return false;
+for(const p of spec.parts){const m=pk.get(p.key);if(!m||ign.has(m.id)||m.type!==p.type)return false;for(const f of FIELDS[p.type]){if(f==="tau"&&p.type==="der")continue;const want=p[f]!=null?p[f]:(f==="K"?1:0);if(!close(m[f],want))return false;}}
+const kid=id=>{const n=get(id);return n?n.part:"?";};
+const act=new Set(S.edges.filter(x=>x.inner===gid&&!x.tap&&x.subOf==null).map(x=>[x.fromSub!=null?x.fromSub:x.a,x.b,x.w]).filter(([a,b])=>!ign.has(a)&&!ign.has(b)).map(([a,b,w])=>kid(a)+">"+kid(b)+w));
+const want=new Set(spec.edges.map(([a,b,s])=>a+">"+b+(s<0?"neg":"pos")));if(act.size!==want.size||[...want].some(k=>!act.has(k)))return false;
+return true;}
+function outOf(gid){const e=get(gid),x=S.edges.find(x=>x.fromSum===gid);if(x)return x.a;if(e&&e.gout!=null&&get(e.gout))return e.gout;return gid;}
+/* the opened nodes as a stand-alone network: E is the error node, taps read the PV */
+function captureNet(gid){const mem=S.nodes.filter(n=>n.grp===gid),set=new Set(mem.map(n=>n.id)),id=x=>x===gid?"E":x;
+const nodes=mem.map(n=>{const c=JSON.parse(JSON.stringify(n));["grp","stash","pin","role","kind","x","y","gout","tag","notes","d"].forEach(k=>delete c[k]);c.id=id(n.id);if(n.id===gid){c.ox=0;c.oy=0;}return c;});
+const edges=S.edges.filter(x=>isSig(x)&&x.inner===gid&&!x.tap&&set.has(x.a)&&set.has(x.b)).map(x=>{const o={a:id(x.a),b:id(x.b),w:x.w};if(x.fb)o.fb=1;return o;});
+const tk=new Set(),taps=[];S.edges.forEach(x=>{if(x.inner===gid&&x.tap&&set.has(x.b)){const k=x.b+x.w;if(!tk.has(k)){tk.add(k);taps.push({b:id(x.b),w:x.w});}}});
+const pvN=mem.find(n=>n.part==="PV");return{nodes,edges,taps,out:id(outOf(gid)),pv:pvN?id(pvN.id):undefined};}
+function collapse(gid){const e=get(gid);if(!e||!e.stash)return;push();
+S.nodes.filter(n=>n.grp===gid&&n.sub===n.id).forEach(n=>collapseAtom(n.id,true));
+S.edges.forEach(x=>{if(x.pvIn===gid){x.b=gid;x.w="neg";delete x.pvIn;}});
+const st=e.stash,base=baseOf(st),std=matches(gid),parts=S.nodes.filter(n=>n.grp===gid&&n.id!==gid);let p;
+if(std){p=stdOf(gid).q;}
+else{p=JSON.parse(JSON.stringify(st));p.type="custom";p.base=base==="integ"?"block":base;p.net=captureNet(gid);p.fit=compileNet(p.net,p.base);applyFit(p);}
+Object.assign(p,{x:e.x,y:e.y,tag:e.tag,notes:e.notes,role:[e,...parts].some(n=>n.role==="terminus")?"terminus":(e.role||null)});if(e.pin)p.pin=true;
+const gone=new Set(parts.map(n=>n.id));S.nodes=S.nodes.filter(n=>!gone.has(n.id));S.nodes[S.nodes.indexOf(e)]=p;
+S.edges=S.edges.filter(x=>x.fromSum===gid||(x.inner!==gid&&!gone.has(x.a)&&!gone.has(x.b)));S.edges.forEach(x=>{if(x.fromSum===gid){x.a=gid;delete x.fromSum;}});
+GEN++;sel=gid;propsFor=undefined;simReset();render();makeRoom();
+flash(std?"Folded back: the settings now come from the nodes.":`Folded back as ${p.base==="pid"?p.fit.name+" – Custom":"a custom process"}: it no longer matches a standard layout, so it keeps its nodes and runs them as drawn. Closest standard: ${p.base==="pid"?p.fit.name+", "+ctlText(p.fit):"K "+num(p.fit.K)}.`);}
+function applyFit(p){const f=p.fit;if(p.base==="pid"){const d=toIdeal(f);p.form="ideal";p.Kp=num(d.Kc);p.Ti=num(d.Ti);p.Td=num(d.Td);p.struct=f.struct;p.T=f.T;p.action=f.action||"reverse";}else{p.K=num(f.K);p.tau=f.lag>0?num(f.lag):0;p.th=0;p.tau2=0;}}
+function toStandard(n){if(!n||n.type!=="custom")return;push();const b=n.base;applyFit(n);n.type=b==="pid"?"pid":b==="tx"||b==="fce"?b:(n.fit.integ?"integ":"block");RT.delete(n.id);["net","fit","base"].forEach(k=>delete n[k]);GEN++;propsFor=undefined;simReset();render();flash(`Replaced with the closest standard block: ${params(n,true)}.`);}
+
+/* complex arithmetic */
+const ca=(a,b)=>[a[0]+b[0],a[1]+b[1]],cs=(a,b)=>[a[0]-b[0],a[1]-b[1]],cm=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],csc=(a,k)=>[a[0]*k,a[1]*k],
+cdv=(a,b)=>{const d=b[0]*b[0]+b[1]*b[1]||1e-300;return[(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d];},cinv=a=>cdv([1,0],a),cexp=z=>{const m=Math.exp(z[0]);return[m*Math.cos(z[1]),m*Math.sin(z[1])];};
+/* each node's transfer at a point d: {s} is the Laplace variable (jω for a sweep); {v,T} reads digital nodes in v = 1 − z⁻¹, used to compile a network to P, I and D.
+mode "p" keeps only the proportional part of controllers, for the static loop gain and the P-only (Ziegler–Nichols) sweep */
+function resp1(n,d,mode){const t=n.type,s=d.v!=null?[d.v/d.T,0]:d.s,one=[1,0],lag=tau=>tau>0?cinv(ca(one,csc(s,tau))):one,dead=th=>th>0?cexp(csc(s,-th)):one,
+zi=()=>d.v!=null?[1-d.v,0]:cexp(csc(s,-(+n.T>0?+n.T:1e-6)));
+if(t==="pid"){const c=coef(n);if(mode==="p")return[c.P,0];
+if(n.T>0){const T=+n.T,om=cs(one,zi()),r=ca(ca([c.P,0],cdv([c.I*T,0],om)),csc(om,c.D/T));return d.v!=null?r:cm(r,cexp(csc(s,-T/2)));}
+const Tf=c.P>0&&c.D>0?c.D/c.P/10:0;return ca(ca([c.P,0],cdv([c.I,0],s)),cdv(csc(s,c.D),ca(one,csc(s,Tf))));}
+if(t==="port"||t==="var")return one;
+if(t==="block"||t==="tx"||t==="fce")return cm(cm(cm([+n.K,0],lag(n.tau)),lag(+n.tau2||0)),dead(n.th));if(t==="integ")return cm(cm(cdv([+n.K,0],s),lag(n.tau)),dead(n.th));
+if(t==="gain")return[+n.K,0];if(t==="sum"||t==="samp")return one;if(t==="int")return cdv([+n.K,0],s);if(t==="der")return cdv(csc(s,+n.K),ca(one,csc(s,+n.tau||0)));
+if(t==="lag")return lag(n.tau);if(t==="dead")return dead(n.th);if(t==="zoh")return d.v!=null?one:cexp(csc(s,-(+n.T||0)/2));
+const z=zi(),om=cs(one,z);if(t==="delay")return z;if(t==="diff")return om;if(t==="acc")return cinv(om);return one;}
+/* response to its + inputs and to its − inputs (the PV); they differ only for a custom block that reads the PV in its own places */
+function respPair(n,d,mode){if(n.type==="custom"){if(n.mode==="manual")return[[0,0],[0,0]];const f=n.fit||{};if(mode==="p"&&n.base==="pid")return[[f.Pe||0,0],[f.Pv||0,0]];return netResp(n.net,d);}
+if(n.type==="pid"&&n.mode==="manual")return[[0,0],[0,0]];const r=resp1(n,d,mode);if(n.type==="pid"&&n.action==="direct")return[[-r[0],-r[1]],r];return[r,[-r[0],-r[1]]];}
+/* solve Y = R·(inputs) + injection over a set of nodes; works with parallel branches and inner feedback alike */
+function solve(list,edges,inj,d,mode){const N=list.length,ix=new Map(list.map((n,i)=>[n.id,i])),R=list.map(n=>n.R||respPair(n,d,mode)),W=N+1;
+const re=new Float64Array(N*W),im=new Float64Array(N*W);for(let i=0;i<N;i++)re[i*W+i]=1;
+edges.forEach(e=>{const i=ix.get(e.b),j=ix.get(e.a);if(i==null||j==null)return;const r=R[i][e.w==="neg"?1:0];re[i*W+j]-=r[0];im[i*W+j]-=r[1];});
+inj.forEach((v,id)=>{const i=ix.get(id);if(i==null)return;const a=R[i][0],b=R[i][1];re[i*W+N]+=a[0]*(v.p||0)+b[0]*(v.n||0);im[i*W+N]+=a[1]*(v.p||0)+b[1]*(v.n||0);});
+for(let c=0;c<N;c++){let p=-1,best=1e-300;for(let r=c;r<N;r++){const m=re[r*W+c]**2+im[r*W+c]**2;if(m>best){best=m;p=r;}}if(p<0)continue;
+if(p!==c)for(let k=0;k<W;k++){let t=re[p*W+k];re[p*W+k]=re[c*W+k];re[c*W+k]=t;t=im[p*W+k];im[p*W+k]=im[c*W+k];im[c*W+k]=t;}
+const pr=re[c*W+c],pi=im[c*W+c],pd=pr*pr+pi*pi;
+for(let r=0;r<N;r++){if(r===c)continue;const ar=re[r*W+c],ai=im[r*W+c];if(!ar&&!ai)continue;const fr=(ar*pr+ai*pi)/pd,fi=(ai*pr-ar*pi)/pd;
+for(let k=c;k<W;k++){const br=re[c*W+k],bi=im[c*W+k];re[r*W+k]-=fr*br-fi*bi;im[r*W+k]-=fr*bi+fi*br;}}}
+const out=new Map();list.forEach((n,i)=>{const pr=re[i*W+i],pi=im[i*W+i],pd=pr*pr+pi*pi;out.set(n.id,pd<1e-300?[NaN,NaN]:[(re[i*W+N]*pr+im[i*W+N]*pi)/pd,(im[i*W+N]*pr-re[i*W+N]*pi)/pd]);});return out;}
+/* a stored network's response from its error input, and from the PV (− into E, plus its taps) */
+function netResp(net,d){if(!net)return[[0,0],[0,0]];const list=net.nodes,o=net.out;
+if(net.pv!=null)return[solve(list,net.edges,new Map([["E",{p:1}]]),d,"x").get(o)||[0,0],solve(list,net.edges,new Map([[net.pv,{p:1}]]),d,"x").get(o)||[0,0]];
+const a=solve(list,net.edges,new Map([["E",{p:1}]]),d,"x").get(o)||[0,0];
+const inj=new Map([["E",{n:1}]]);net.taps.forEach(t=>{const v=inj.get(t.b)||{};v[t.w==="neg"?"n":"p"]=(v[t.w==="neg"?"n":"p"]||0)+1;inj.set(t.b,v);});
+const b=solve(list,net.edges,inj,d,"x").get(o)||[0,0];return[a,b];}
+/* compile: fit C·v = a + b·v + c·v² near v = 0, so a network reads as I, P and D (digital gains per sample when it samples) */
+function compileNet(net,base){const dn=net.nodes.find(n=>DISC.has(n.type)&&+n.T>0),T=dn?+dn.T:1,vs=[1e-3,2e-3,4e-3];
+const fit=k=>{const pts=vs.map(v=>{const r=netResp(net,{v,T})[k];return r[0]*v;});const[v1,v2,v3]=vs,[y1,y2,y3]=pts;
+const c=((y3-y1)/(v3-v1)-(y2-y1)/(v2-v1))/(v3-v2),b=(y2-y1)/(v2-v1)-c*(v1+v2),a=y1-b*v1-c*v1*v1;return{a,b,c};};
+const e=fit(0),pv=fit(1);
+if(base!=="pid"){const integ=Math.abs(e.a)>1e-9*Math.max(1,Math.abs(e.b));const K=integ?e.a:e.b;return{K,integ,lag:integ?0:(e.b?Math.max(0,-e.c/e.b):0),name:integ?"Integrating process":"Process"};}
+const P=-pv.b,I=-pv.a/T,D=-pv.c*T,sc=Math.abs(P)+Math.abs(I)+Math.abs(D)+1e-12,on=x=>Math.abs(x)>1e-6*sc;
+let name=(on(P)?"P":"")+(on(I)?"I":"")+(on(D)?"D":"");if(!name)name="Zero";
+const bw=on(P)?e.b/P:1,cw=on(D)?e.c*T/D:1,struct=Math.abs(bw)<.02&&(!on(D)||Math.abs(cw)<.02)?"i-pd":on(D)&&Math.abs(cw)<.02?"pi-d":"pid";
+const lead=on(P)?P:on(I)?I:D,sg=lead<0?-1:1;
+return{P:on(P)?sg*P:0,I:on(I)?sg*I:0,D:on(D)?sg*D:0,Pe:e.b,Pv:pv.b,struct,name,T:dn?T:0,action:sg<0?"direct":"reverse"};}
+let CG=new Map();
+function compileGroup(gid){if(!CG.has(gid)){const e=get(gid);CG.set(gid,compileNet(captureNet(gid),baseOf(e.stash)==="pid"?"pid":"block"));}return CG.get(gid);}
+
+/* loops: find simple cycles, group them by where they would be cut, then solve the whole network around each cut */
+const memb=n=>!!(n&&(n.grp!=null||n.sub!=null));
+function findLoops(){CG=new Map();const SE=sigEdges(),out=new Map();SE.forEach(e=>{if(!out.has(e.a))out.set(e.a,[]);out.get(e.a).push(e);});
+const ids=[...new Set(SE.flatMap(e=>[e.a,e.b]))].sort((a,b)=>a-b),res=[];
+for(const s of ids){const stack=[],seen=new Set([s]);const dfs=v=>{if(res.length>=200)return;for(const e of out.get(v)||[]){if(e.b===s)res.push([...stack,e]);else if(e.b>s&&!seen.has(e.b)){seen.add(e.b);stack.push(e);dfs(e.b);stack.pop();seen.delete(e.b);}}};dfs(s);}
+const mem=id=>memb(get(id)),merged=new Map(),keyOf=edges=>[...new Set(edges.map(e=>{const n=get(e.a);return n&&n.grp!=null?"g"+n.grp:n&&n.sub!=null?"s"+n.sub:e.a;}))].sort().join(",");
+const live=res.filter(edges=>!edges.some(e=>{const n=get(e.a);return!n||n.role==="source";}));
+/* an edge shared with another loop (the inner loop of a cascade) must not be the cut, or cutting it opens both loops */
+const use=new Map();live.forEach(edges=>{const k=keyOf(edges);edges.forEach(e=>{const ek=e.a+">"+e.b;if(!use.has(ek))use.set(ek,new Set());use.get(ek).add(k);});});
+live.forEach(edges=>{const shared=e=>use.get(e.a+">"+e.b).size>1?1:0;
+const cls=e=>!mem(e.a)&&!mem(e.b)?0:mem(e.a)&&!mem(e.b)?1:!mem(e.a)&&mem(e.b)?2:3;let best=null;
+edges.forEach(e=>{const c=cls(e);if(c===3)return;const r=shared(e)*10+c;if(!best||r<best.c||(r===best.c&&(e.a<best.e.a||(e.a===best.e.a&&e.b<best.e.b))))best={c:r,e};});
+if(!best)return;const key=keyOf(edges);if(!merged.has(key))merged.set(key,{cut:best.e,first:edges});});
+return[...merged.values()].map(buildLoop).filter(Boolean);}
+/* the graph a loop is solved on. In mode "p" each opened controller becomes one node holding its compiled proportional gain */
+function graphFor(cut,mode,excl){const src=n=>n.role==="source"||(excl&&excl.has(n.id)),gids=new Set(mode==="p"?S.nodes.filter(n=>n.stash&&baseOf(n.stash)==="pid").map(n=>n.id):[]);
+const vid=id=>{const n=get(id);return n&&n.grp!=null&&gids.has(n.grp)?"G"+n.grp:id;};
+const list=[],seen=new Set();S.nodes.forEach(n=>{if(src(n))return;const v=vid(n.id);if(seen.has(v))return;seen.add(v);if(v===n.id)list.push(n);else{const g=n.grp;list.push({id:v,type:"custom",base:"pid",fit:compileGroup(g),mode:"auto"});}});
+const edges=[];let c2=null;sigEdges().forEach(e=>{const a=vid(e.a),b=vid(e.b);if(e.tap&&get(e.b)&&gids.has(get(e.b).grp))return;if(a===b&&a!==e.a)return;const o={a,b,w:e.pvIn!=null&&gids.has(e.pvIn)?"neg":e.w};if(e===cut)c2=o;else edges.push(o);});
+if(!c2)return{list:[],edges:[],cut:null};const fw=new Set([c2.b]),bw=new Set([c2.a]),out=new Map(),inn=new Map();edges.forEach(e=>{if(!out.has(e.a))out.set(e.a,[]);out.get(e.a).push(e.b);if(!inn.has(e.b))inn.set(e.b,[]);inn.get(e.b).push(e.a);});
+const ok=new Set(list.map(n=>n.id));const walk=(S0,m)=>{const q=[...S0];while(q.length){const v=q.pop();(m.get(v)||[]).forEach(w=>{if(ok.has(w)&&!S0.has(w)){S0.add(w);q.push(w);}});}};walk(fw,out);walk(bw,inn);
+const reg=list.filter(n=>fw.has(n.id)&&bw.has(n.id)),rs=new Set(reg.map(n=>n.id));
+return{list:reg,edges:edges.filter(e=>rs.has(e.a)&&rs.has(e.b)),cut:c2};}
+function Lat(G,d,mode){if(!G.cut)return[NaN,NaN];const v=solve(G.list,G.edges,new Map([[G.cut.b,G.cut.w==="neg"?{n:1}:{p:1}]]),d,mode).get(G.cut.a);return v||[NaN,NaN];}
+/* controllers whose output is this loop's setpoint, through any variables: the masters of a cascade */
+const isCnode=n=>n&&(isCtl(n)||(n.stash&&baseOf(n.stash)==="pid"));
+function mastersOf(first){const own=id=>{const n=get(id);return n&&n.grp!=null?n.grp:id;},path=new Set(first.flatMap(e=>[own(e.a),own(e.b)])),ms=new Set();
+path.forEach(id=>{const c=get(id);if(!isCnode(c))return;const back=(bid,seen)=>S.edges.forEach(x=>{if(!isSig(x)||x.w!=="pos"||x.pvIn!=null)return;const B=outerOf(get(x.b));if(!B||B.id!==bid)return;const A=outerOf(get(x.a));if(!A||seen.has(A.id))return;seen.add(A.id);
+if(A.type==="var"&&A.role!=="source")back(A.id,seen);else if(isCnode(A)&&!path.has(A.id))ms.add(A.id);});back(id,new Set([id]));});return ms;}
+function buildLoop({cut,first}){const MS=mastersOf(first),EX=new Set();MS.forEach(id=>{EX.add(id);S.nodes.forEach(n=>{if(n.grp===id)EX.add(n.id);});});
+const Gx=graphFor(cut,"x",EX),Gp=graphFor(cut,"p",EX);if(!Gx.list.length)return null;
+const nodes=first.map(e=>get(e.a)),reg=Gx.list;
+const labs=[];nodes.forEach(n=>{const s=dname(n);if(labs[labs.length-1]!==s)labs.push(s);});if(labs.length>1&&labs[0]===labs[labs.length-1])labs.pop();
+const l1=Lat(Gp,{s:[1e-6,0]},"p"),l2=Lat(Gp,{s:[2e-6,0]},"p"),m1=Math.hypot(...l1),m2=Math.hypot(...l2),integ=isFinite(m1)&&m1>1.5*m2;
+let L=!isFinite(m1)?null:integ?null:l1[0];if(L!=null&&Math.abs(L)<1e-12)L=0;
+let sg=1;first.forEach(e=>{if(e.w==="neg")sg=-sg;});if(isFinite(l1[0])&&l1[0])sg=Math.sign(l1[0]);
+const grps=new Set(),ctl=[];reg.forEach(n=>{const g=grpOf(n);if(g)grps.add(g.id);});
+reg.forEach(n=>{if(n.type==="pid")ctl.push({kind:"pid",node:n,P:coef(n).P,I:coef(n).I});else if(n.type==="custom"&&n.base==="pid")ctl.push({kind:"custom",node:n,P:n.fit.P,I:n.fit.I});});
+grps.forEach(gid=>{const g=get(gid);if(baseOf(g.stash)==="pid"){const f=compileGroup(gid);ctl.push({kind:"group",node:g,P:f.P,I:f.I});}});
+/* the loop's own controller is the one whose PV input is on this path; the others in it are inner loops, left running */
+let ctlOwn=ctl;if(ctl.length>1){const into=c=>first.some(e=>{const b=get(e.b),bo=b&&(b.grp!=null?b.grp:b.id);return bo===c.node.id&&(e.w==="neg"||e.pvIn!=null);});const k=ctl.filter(into);if(k.length===1)ctlOwn=k;}
+const man=reg.find(n=>(n.type==="pid"||n.type==="custom")&&n.mode==="manual");
+const has=t=>reg.some(n=>t.includes(n.type));
+const o={edges:Gx.edges.map(e=>[e.a,e.b]).concat([[cut.a,cut.b]]),nodes,n:reg.length,label:labs.join(" → ")+" → "+labs[0],L,neg:sg<0,ctl:ctlOwn.length===1?ctlOwn[0]:null,nctl:ctl.length,masters:[...MS].map(id=>tagOf(get(id))),inner:ctl.length>1&&ctlOwn.length===1?ctl.filter(c=>c!==ctlOwn[0]).map(c=>tagOf(c.node)):[],open:man?(man.name||"the controller"):null,
+tau:reg.reduce((s,n)=>s+(["block","integ","lag","tx","fce"].includes(n.type)?(+n.tau||0)+(n.type!=="integ"?+n.tau2||0:0):0),0),th:reg.reduce((s,n)=>s+(["block","integ","dead","tx","fce"].includes(n.type)?+n.th||0:0),0),
+hasI:integ||ctl.some(c=>Math.abs(c.I)>1e-12)||has(["int","acc"]),alg:!reg.some(n=>["int","integ","acc","lag","dead","block","der","custom","tx","fce"].includes(n.type)&&(!["block","tx","fce"].includes(n.type)||n.tau>0||n.th>0||n.tau2>0)||DISC.has(n.type)||n.T>0||(n.type==="pid"&&coef(n).I>0))};
+if(!o.open){o.fr=sweep(Gx,"x");if(o.ctl&&o.ctl.P)o.zn=sweep(Gp,"p");}return o;}
+/* frequency sweep: where the open-loop phase comes round to 0° (mod 360°) the loop sustains an oscillation; 1/|L| there is the gain margin */
+function sweep(G,mode){let prev=null,ph0=null,pw=0;const N=900,T2=2*Math.PI;
+const at=(w,ref)=>{const[re,im]=Lat(G,{s:[0,w]},mode);let ph=Math.atan2(im,re);while(ph-ref>Math.PI)ph-=T2;while(ph-ref<-Math.PI)ph+=T2;return{ph,m:Math.hypot(re,im)};};
+for(let i=0;i<=N;i++){const w=Math.pow(10,-4+i*7/N),[re,im]=Lat(G,{s:[0,w]},mode);
+if(!isFinite(re)||!isFinite(im))continue;let ph=Math.atan2(im,re);if(prev!=null){while(ph-prev>Math.PI)ph-=T2;while(ph-prev<-Math.PI)ph+=T2;}else ph0=ph;
+if(prev!=null&&ph!==prev){const lo=Math.min(prev,ph),hi=Math.max(prev,ph);let tgt=null;for(let c=Math.ceil(lo/T2)*T2;c<=hi;c+=T2)if(Math.abs(c-ph0)>.01)tgt=c;
+if(tgt!=null){let a=pw,b=w,pa=prev,r={m:Math.hypot(re,im)};for(let k=0;k<40;k++){const mid=Math.sqrt(a*b);r=at(mid,pa);if((r.ph-tgt)*(pa-tgt)<=0)b=mid;else{a=mid;pa=r.ph;}}
+const wc=Math.sqrt(a*b);r=at(wc,pa);return{w:wc,mag:r.m,gm:1/r.m,Pu:T2/wc};}}
+prev=ph;pw=w;}return{none:true};}
+function verdict(l){const f=l.fr,c=l.ctl;
+if(l.open)return`Open: ${l.open} is in manual, so this loop isn't closed. While running, change its Output CO for a bump test, then use Bump test → From last run.`;
+if(l.L===0)return"A zero gain somewhere breaks this loop.";
+if(f&&!f.none&&f.gm<1){let t=`Unstable: at a period of ${num(f.Pu)} s the loop's phase comes full circle with gain ${num(f.mag)} > 1, so oscillation grows.`;
+t+=c&&c.kind==="group"?` Multiply the gains inside ${c.node.stash.name||"the controller"} by less than ${num(f.gm)}.`:c&&c.kind==="custom"?` Multiply the gains inside ${c.node.name||"the custom block"} (E opens it) by less than ${num(f.gm)}.`:c?(c.node.form==="parallel"?` Scale Kp, Ki and Kd by less than ${num(f.gm)}.`:` Bring Kc below ${num(c.node.Kp*f.gm)}.`):" Lower a gain.";return t;}
+if(l.neg){let t="Negative feedback: the loop corrects itself. ";t+=l.hasI?"Integral action takes the steady-state error to zero.":l.L!=null?`Without integral action about ${(100/(1+Math.abs(l.L))).toFixed(0)}% of a step stays as steady-state error.`:"";
+if(f&&!f.none)t+=` Gain margin ${num(f.gm)}: it would ring with a ${num(f.Pu)} s period at ${num(f.gm)}× the gain.`;else if(f&&f.none)t+=" No phase crossover: gain alone can't make it oscillate.";
+if(l.zn&&!l.zn.none&&c){const Ku=c.P/l.zn.mag,Pu=l.zn.Pu;t+=` With P only: Ku ${num(Ku)}, Pu ${num(Pu)} s, so Ziegler–Nichols gives PI Kc ${num(.45*Ku)}, Ti ${num(Pu/1.2)} s, or PID Kc ${num(.6*Ku)}, Ti ${num(Pu/2)} s, Td ${num(Pu/8)} s (ideal form).`;}
+if(l.alg)t+=" Every node here is instantaneous, an algebraic loop: give one a τ so the simulation means something.";return t;}
+const a=l.L==null?null:Math.abs(l.L);return a!=null&&a<1?`Positive feedback, bounded: it amplifies by 1/(1 − ${num(a)}) = ${num(1/(1-a))}.`:"Positive feedback: it runs away.";}
+function loopSig(){return GEN+JSON.stringify([S.edges.map(e=>[e.a,e.b,e.w,e.k,e.tap]),S.nodes.map(n=>[n.id,n.type,n.K,n.tau,n.th,n.T,n.Kp,n.Ti,n.Td,n.Ki,n.Kd,n.form,n.struct,n.alg,n.mode,n.role,n.grp,n.sub,n.name,n.stash&&n.stash.name])]);}
+
+/* simulation */
+function simReset(){simT=0;unstable=false;scale=1;COEV=[];SATNOW=false;SATSEEN=false;[Y,INT,EP,DF,LAG,BUF,HIST,TERMS,NT,STORE,phase,SATN,SATT].forEach(m=>m.clear());if(typeof RT!=="undefined")RT.clear();const c=$("clock");if(c)c.textContent="t = 0 s";}
+function delayed(n,u,th){let b=BUF.get(n.id);if(!b){b=[[simT-th-1,0]];BUF.set(n.id,b);}b.push([simT,u]);const tt=simT-th;while(b.length>1&&b[1][0]<=tt)b.shift();return b[0][1];}
+function tick(n){const T=+n.T||0;if(T<=0)return true;let t=NT.has(n.id)?NT.get(n.id):0;if(simT+1e-9<t)return false;while(t<=simT+1e-9)t+=T;NT.set(n.id,t);return true;}
+const RT=new Map();
+/* a folded custom block runs its own nodes every step */
+function netRT(n){let rt=RT.get(n.id);if(rt)return rt;const net=n.net,key=id=>`c${n.id}:${id}`,nodes=net.nodes.map(m=>Object.assign({},m,{id:key(m.id),isE:m.id==="E"}));
+const inc=new Map(),outs=new Map(),add=(m,k,v)=>{if(!m.has(k))m.set(k,[]);m.get(k).push(v);};
+net.edges.forEach(e=>{add(inc,key(e.b),{a:key(e.a),w:e.w});add(outs,key(e.a),key(e.b));});net.taps.forEach(t=>add(inc,key(t.b),{pv:1,w:t.w}));if(net.pv!=null)add(inc,key(net.pv),{pv:1,w:"pos"});
+const start=[key("E"),...net.taps.map(t=>key(t.b)),...(net.pv!=null?[key(net.pv)]:[])],seen=new Set(start),q=[...start],order=[];while(q.length){const v=q.shift();order.push(v);(outs.get(v)||[]).forEach(b=>{if(!seen.has(b)){seen.add(b);q.push(b);}});}
+nodes.forEach(m=>{if(!seen.has(m.id))order.push(m.id);});const by=new Map(nodes.map(m=>[m.id,m]));
+rt={nodes,order:order.map(i=>by.get(i)).filter(Boolean),inc,out:key(net.out)};RT.set(n.id,rt);return rt;}
+function stepNet(n,u,r,yv,h){const rt=netRT(n),pv=n.net.pv!=null;rt.order.forEach(m=>{let ui=m.isE?(pv?r:u):0;(rt.inc.get(m.id)||[]).forEach(e=>{const v=e.pv?yv:(Y.get(e.a)||0);ui+=e.w==="neg"?-v:v;});Y.set(m.id,stepNode(m,ui,ui,0,h));});return Y.get(rt.out)||0;}
+/* the simulation runs in deviations from the operating point; limits are absolute %, so shift them by the operating point */
+const coLim=n=>{const b=n.bias??50;return[(n.olo??0)-b,(n.ohi??100)-b];};
+function satMark(n,on,h){SATN.set(n.id,on?1:0);if(on){SATT.set(n.id,(SATT.get(n.id)||0)+h);SATNOW=true;}}
+function stepNode(n,u,r,yv,h){let y=Y.get(n.id)||0;const t=n.type;if(t==="pid"&&n.action==="direct"){u=-u;r=-r;yv=-yv;}
+if(t==="pid"){const c=coef(n),bw=n.struct==="i-pd"&&n.form!=="series"?0:1,cw=n.struct!=="pid"&&n.form!=="series"?0:1,pe=bw*r-yv,de=cw*r-yv,disc=n.T>0;
+if(!disc||tick(n)){const hh=disc?+n.T:h;let I=INT.get(n.id)||0,dt=DF.get(n.id)||0;const dp=EP.has(n.id)?EP.get(n.id):de;
+if(disc)dt=c.D*(de-dp)/hh;else{const Tf=c.P>0&&c.D>0?c.D/c.P/10:0,raw=c.D*(de-dp)/hh;dt=Tf>0?dt+(raw-dt)*Math.min(1,hh/Tf):raw;}EP.set(n.id,de);
+const[lo,hi]=coLim(n),aw=n.aw||"clamp";
+if(n.mode==="manual"){y=Math.min(hi,Math.max(lo,+n.co||0));I=y-c.P*pe;dt=0;satMark(n,false,hh);}
+else{const I0=I;I+=c.I*u*hh;y=c.P*pe+I+dt;
+if(y>hi||y<lo){const ys=Math.min(hi,Math.max(lo,y));
+if(aw==="clamp"&&Math.sign(c.I*u)===Math.sign(y-ys))I=I0;
+else if(aw==="back"&&c.I>0){I+=(ys-y)*Math.min(1,hh*c.I/Math.max(c.P,1e-9));}
+y=ys;satMark(n,true,hh);}else satMark(n,false,hh);}
+INT.set(n.id,I);DF.set(n.id,dt);TERMS.set(n.id,{p:c.P*pe,i:I,d:dt});}}
+else if(t==="custom"){y=n.net?stepNet(n,u,r,yv,h):0;if(n.mode==="manual")y=+n.co||0;if(n.base==="pid"){const[lo,hi]=coLim(n),ys=Math.min(hi,Math.max(lo,y));satMark(n,ys!==y,h);y=ys;}}
+else if(t==="block"||t==="tx"||t==="fce"){if(t==="fce"){const op=+n.op||50,us=Math.min(100-op,Math.max(-op,u));satMark(n,us!==u,h);u=us;}const ud=n.th>0?delayed(n,u,n.th):u;let a=n.K*ud;if(n.tau2>0){let x=LAG.has(n.id)?LAG.get(n.id):0;x+=(a-x)*Math.min(1,h/n.tau2);LAG.set(n.id,x);a=x;}y=n.tau>0?y+(a-y)*Math.min(1,h/n.tau):a;}
+else if(t==="port"||t==="var")y=u;
+else if(t==="integ"){const ud=n.th>0?delayed(n,u,n.th):u;let x=LAG.has(n.id)?LAG.get(n.id):0;x=n.tau>0?x+(ud-x)*h/n.tau:ud;LAG.set(n.id,x);y+=n.K*x*h;}
+else if(t==="gain")y=n.K*u;else if(t==="sum")y=u;else if(t==="int")y+=n.K*u*h;
+else if(t==="der"){const up=EP.has(n.id)?EP.get(n.id):u;EP.set(n.id,u);const raw=n.K*(u-up)/h;y=n.tau>0?y+(raw-y)*Math.min(1,h/n.tau):raw;}
+else if(t==="lag")y=n.tau>0?y+(u-y)*Math.min(1,h/n.tau):u;else if(t==="dead")y=n.th>0?delayed(n,u,n.th):u;
+else if(t==="samp"||t==="zoh"){if(tick(n))y=u;}
+else if(t==="delay"){if(tick(n)){y=STORE.has(n.id)?STORE.get(n.id):0;STORE.set(n.id,u);}}
+else if(t==="diff"){if(tick(n)){const p=STORE.has(n.id)?STORE.get(n.id):u;y=u-p;STORE.set(n.id,u);}}
+else if(t==="acc"){if(tick(n))y+=u;}
+if(!isFinite(y)||Math.abs(y)>1e6){unstable=true;y=Math.sign(y||1)*1e6;}return y;}
+function simStep(dtReal){const T=Math.min(.05,dtReal)*(+$("spd").value),lim=[.05];
+const lm=n=>{if(["block","integ","lag","der","tx","fce"].includes(n.type)&&n.tau>0)lim.push(n.tau/8);if(n.tau2>0)lim.push(n.tau2/8);if((DISC.has(n.type)||n.type==="pid")&&n.T>0)lim.push(n.T/4);};
+S.nodes.forEach(n=>{lm(n);if(n.type==="custom"&&n.net)n.net.nodes.forEach(lm);});
+let h=Math.min(...lim);let steps=Math.min(4000,Math.max(1,Math.ceil(T/h)));h=T/steps;
+const inc=new Map(),outs=new Map();sigEdges().forEach(e=>{if(!inc.has(e.b))inc.set(e.b,[]);inc.get(e.b).push(e);if(!outs.has(e.a))outs.set(e.a,[]);outs.get(e.a).push(e);});
+const seen=new Set(),q=[],order=[];S.nodes.forEach(n=>{if(n.role==="source"){seen.add(n.id);q.push(n.id);}});
+while(q.length){const id=q.shift();order.push(id);(outs.get(id)||[]).forEach(e=>{if(!seen.has(e.b)){seen.add(e.b);q.push(e.b);}});}
+S.nodes.forEach(n=>{if(!seen.has(n.id))order.push(n.id);});const nodes=order.map(get).filter(Boolean);
+for(let k=0;k<steps;k++){nodes.forEach(n=>{if(n.role==="source"){Y.set(n.id,simT+1e-9>=(+n.at||0)?(+n.val||0):0);return;}
+let u=0,r=0,yv=0;(inc.get(n.id)||[]).forEach(e=>{const v=Y.get(e.a)||0;if(e.w==="neg"){u-=v;yv+=v;}else{u+=v;r+=v;}});
+Y.set(n.id,stepNode(n,u,r,yv,h));});simT+=h;}
+let mx=0;S.nodes.forEach(n=>{mx=Math.max(mx,Math.abs(Y.get(n.id)||0));});scale=Math.max(1e-6,mx);
+const satAny=[...SATN.values()].some(v=>v);S.nodes.forEach(n=>{if(n.role!=="terminus")return;let a=HIST.get(n.id);if(!a){a=[];HIST.set(n.id,a);}a.push([simT,Y.get(n.id)||0,satAny?1:0]);if(a.length>4000)a.shift();});
+if(SATNOW&&!SATSEEN){SATSEEN=true;loopsPanel();}
+sigEdges().forEach(e=>{const v=(e.w==="neg"?-1:1)*(Y.get(e.a)||0),m=Math.abs(v)/scale;const key=`s${e.a}-${e.b}`;if(m>.01)phase.set(key,((phase.get(key)||0)+dtReal*60*Math.min(1.6,.3+m*1.6))%1200);});
+$("clock").textContent=`t = ${simT<100?simT.toFixed(1):simT.toFixed(0)} s`;}
+
+/* gravity */
+/* the feedback loop as a rectangle: the forward path left to right in one row, spaced by real widths
+   (an opened block counts its whole outline), transmitters on a row underneath carrying the PV back */
+const obo=n=>objOf(n&&n.stash||n);
+const isRet=n=>n&&(obo(n)==="tx"||(n.type==="var"&&n.kind!=="main"&&(n.vk==="pv"||objOf(get(n.src))==="tx")));
+function loopHomes(){const m=mains(),C=cen(),wired=n=>S.edges.some(x=>isSig(x)&&x.inner==null&&(outerOf(get(x.a))===n||outerOf(get(x.b))===n)),park=m.filter(n=>!wired(n)),tx=m.filter(n=>wired(n)&&obo(n)==="tx"),row=m.filter(n=>wired(n)&&obo(n)!=="tx");
+if(!row.length){const out=new Map();park.forEach((n,i)=>out.set(n.id,{x:C.x+(i-(park.length-1)/2)*170,y:C.y}));return out;}
+const via=n=>n&&n.type==="var"&&n.kind!=="main";
+const succ=id=>{const out=[],seen=new Set([id]);const go=k=>S.edges.forEach(x=>{if(x.inner!=null||!isSig(x))return;const A=outerOf(get(x.a));if(!A||A.id!==k)return;const B=outerOf(get(x.b));if(!B||seen.has(B.id))return;seen.add(B.id);if(via(B))go(B.id);else out.push(B);});go(id);return out;};
+const dp=new Map(row.map(n=>[n.id,0])),SU=new Map(m.map(n=>[n.id,succ(n.id)]));
+for(let i=0;i<row.length;i++)row.forEach(n=>SU.get(n.id).forEach(b=>{if(dp.has(b.id)&&dp.get(b.id)<dp.get(n.id)+1)dp.set(b.id,dp.get(n.id)+1);}));
+row.sort((a,b)=>dp.get(a.id)-dp.get(b.id)||m.indexOf(a)-m.indexOf(b));
+const ext=n=>{if(n.stash){const b=boxFor(n);return{L:n.x-b.x0,R:b.x1-n.x,D:b.y1-n.y,U:n.y-b.y0};}const z=size(n),cmp=isCtl(n)&&n.role!=="source"?58:0;return{L:z.w/2+cmp,R:z.w/2,D:z.h/2+26,U:z.h/2+22};};
+const between=(a,b)=>S.nodes.filter(v=>via(v)&&!isRet(v)&&S.edges.some(x=>isSig(x)&&x.b===v.id&&outerOf(get(x.a))===a)&&S.edges.some(x=>isSig(x)&&x.a===v.id&&outerOf(get(x.b))===b)).reduce((s,v)=>s+size(v).w+36,0);
+/* one gap for the whole row, wide enough for the widest variable riding a line, so the spaces stay equal */
+const gap=84+Math.max(0,...row.slice(1).map((n,i)=>between(row[i],n)));const X=new Map();let cur=0,prev=null;row.forEach(n=>{const e=ext(n);if(prev){cur+=ext(prev).R+gap+e.L;}X.set(n.id,cur);prev=n;});
+const x0=-ext(row[0]).L,x1=cur+ext(prev).R,maxD=Math.max(...row.map(n=>ext(n).D)),tU=tx.length?Math.max(...tx.map(n=>ext(n).U)):0,tD=tx.length?Math.max(...tx.map(n=>ext(n).D)):0,maxU=Math.max(...row.map(n=>ext(n).U));
+/* anchored on the row itself, so the loop stays put instead of drifting toward a centre it can never reach */
+const my=row.reduce((s,n)=>s+n.y,0)/row.length,mx=row.reduce((s,n)=>s+n.x,0)/row.length,mh=row.reduce((s,n)=>s+X.get(n.id),0)/row.length;
+const drop=maxD+64+tU,ry=my,dx=mx-mh,out=new Map();row.forEach(n=>out.set(n.id,{x:X.get(n.id)+dx,y:ry}));
+tx.forEach((n,i)=>{const nb=row.filter(r=>SU.get(r.id).some(b=>b.id===n.id)||SU.get(n.id).some(b=>b.id===r.id)).map(r=>out.get(r.id).x);
+const xsOf=n=>row.filter(r=>SU.get(r.id).some(b=>b.id===n.id)||SU.get(n.id).some(b=>b.id===r.id)).map(r=>out.get(r.id).x),span=n=>{const a=xsOf(n);return a.length?[Math.min(...a),Math.max(...a)]:[0,0];};
+const lvl=n=>{const[a,b]=span(n);return tx.filter(o=>o!==n&&(()=>{const[c,d]=span(o);return c>=a-1&&d<=b+1&&(d-c)<(b-a);})()).length;};
+out.set(n.id,{x:(nb.length?nb.reduce((a,b)=>a+b,0)/nb.length:(x0+x1)/2+dx),y:ry+drop+lvl(n)*(tD+tU+40)});});
+let px=x0+dx;park.forEach(n=>{const e=ext(n);px+=e.L;out.set(n.id,{x:px,y:ry-maxU-70-e.D});px+=e.R+60;});return out;}
+/* the loop laid out by rule: every object, variable and opened node goes straight to its place, with a short ease */
+let TW=null;
+function layoutLoop(){if(!isLoopMap()||drag)return false;const H=loopHomes();if(!H.size)return false;const T=new Map(H),pos=n=>T.get(n.id)||n;
+for(let pass=0;pass<2;pass++)S.nodes.forEach(n=>{if(n.kind==="inline"){const i=S.edges.find(x=>isSig(x)&&x.b===n.id),o=S.edges.find(x=>isSig(x)&&x.a===n.id),A=i&&outerOf(get(i.a)),B=o&&outerOf(get(o.b));if(A&&B){const a=pos(A),b=pos(B),ret=isRet(A)||isRet(B);T.set(n.id,{x:(a.x+b.x)/2,y:ret?Math.max(a.y,b.y):(a.y+b.y)/2});}}
+else if(n.kind==="att"){const p=get(n.par);if(p){const q=pos(p);T.set(n.id,{x:q.x+(n.ox||0),y:q.y+(n.oy||0)});}}});
+S.nodes.forEach(n=>{if(n.kind==="part"&&n.grp!=null){const e=get(n.grp);if(e&&e!==n){const q=pos(e);T.set(n.id,{x:q.x+n.ox,y:q.y+n.oy});}}});
+S.nodes.forEach(n=>{if(n.kind==="part"&&n.grp==null&&n.sub!=null&&n.sub!==n.id){const e=get(n.sub);if(e){const q=pos(e);T.set(n.id,{x:q.x+n.ox,y:q.y+n.oy});}}});
+const from=new Map();T.forEach((p,id)=>{const n=get(id);if(n)from.set(id,{x:n.x,y:n.y});});TW={t0:performance.now(),d:320,from,to:T};kick();return true;}
+function homes(){if(isLoopMap())return loopHomes();const d=P[S.p],m=mains(),pts=d.pts,last=pts.length-1;if(!m.length)return new Map();const H=m.map((n,i)=>i<pts.length?{x:pts[i][0],y:pts[i][1]}:{x:pts[last][0]+(i-last)*170,y:pts[last][1]});
+const P0={x:H.reduce((s,h)=>s+h.x,0)/H.length,y:H.reduce((s,h)=>s+h.y,0)/H.length},C=cen(),k=Math.min(1.7,1+.035*Math.max(0,S.nodes.filter(n=>n.kind!=="part").length-m.length));
+const out=new Map();m.forEach((n,i)=>out.set(n.id,{x:C.x+(H[i].x-P0.x)*k,y:C.y+(H[i].y-P0.y)*k}));return out;}
+function settleStep(){const H=homes(),C=cen(),F=new Map();S.nodes.forEach(n=>F.set(n.id,{x:0,y:0}));
+/* in the feedback loop every object holds its row firmly: the forward path on one line, the return path on the line below */
+const LP=isLoopMap(),onRow=n=>LP&&(n.kind==="main"||(n.kind==="inline"&&H.size))&&!(drag&&drag.src==="node"&&drag.id===n.id);
+const fixed=n=>n.pin||(drag&&drag.src==="node"&&drag.id===n.id)||editing===n.id;
+S.nodes.forEach(n=>{let ip=null,k=0;
+if(n.kind==="main"){ip=H.get(n.id);k=LP?.09:.035;if(LP&&ip){F.get(n.id).y+=(ip.y-n.y)*.22;}}
+else if(n.kind==="part"){const e=n.grp!=null?get(n.grp):get(n.sub);if(e&&e!==n){ip={x:e.x+n.ox,y:e.y+n.oy};k=.16;}}
+else if(n.kind==="corner"){const A=get(n.ea),B=get(n.eb);if(A&&B){ip=shoulderPoint(A,B,n.s);k=.08;}}
+else if(n.kind==="tack"){const p=get(n.par);if(p){ip=tackPoint(p,C);k=.1;}}
+else if(n.kind==="center"){ip=C;k=.2;}
+else if(n.kind==="inline"){const i=S.edges.find(x=>isSig(x)&&x.b===n.id),o=S.edges.find(x=>isSig(x)&&x.a===n.id),A=i&&outerOf(get(i.a)),B=o&&outerOf(get(o.b));if(A&&B){const ret=isLoopMap()&&(isRet(A)||isRet(B));ip={x:(A.x+B.x)/2,y:ret?Math.max(A.y,B.y):(A.y+B.y)/2};k=.1;}}
+else if(n.kind==="att"){const p=get(n.par);if(p){ip={x:p.x+(n.ox||0),y:p.y+(n.oy||0)};k=.1;}}
+if(ip){const f=F.get(n.id);f.x+=(ip.x-n.x)*k;f.y+=(ip.y-n.y)*k;}});
+const R=S.nodes.map(n=>{const z=size(n);return{n,r:Math.max(z.w,z.h+36)/2};});
+for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];let dx=b.n.x-a.n.x,dy=b.n.y-a.n.y,d=Math.hypot(dx,dy);if(d<.01){dx=Math.random()-.5;dy=Math.random()-.5;d=.5;}
+const same=(a.n.grp!=null&&a.n.grp===b.n.grp)||(a.n.sub!=null&&a.n.sub===b.n.sub);if(same)continue;if(LP&&a.n.kind==="main"&&b.n.kind==="main"&&H.has(a.n.id)&&H.has(b.n.id))continue;const want=(a.r+b.r)*.8+22;if(d<want*1.5){const flat=LP&&a.n.kind==="main"&&b.n.kind==="main"&&Math.abs(dy)<60,push=(want*1.5-d)*.05+(d<want?(want-d)*.25:0),ux=flat?Math.sign(dx)||1:dx/d,uy=flat?0:dy/d,fa=F.get(a.n.id),fb=F.get(b.n.id);fa.x-=ux*push;fa.y-=uy*push;fb.x+=ux*push;fb.y+=uy*push;}}
+/* an opened block is one body: its outline pushes other blocks (and other opened blocks) out, moving the whole block by its first node */
+const bodies=[];S.nodes.forEach(r=>{let mem=null;if(r.stash)mem=S.nodes.filter(n=>n.grp===r.id);else if(r.sub===r.id&&r.grp==null)mem=S.nodes.filter(n=>n.sub===r.id);if(!mem)return;
+let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;mem.forEach(n=>{const z=size(n);x0=Math.min(x0,n.x-z.w/2);x1=Math.max(x1,n.x+z.w/2);y0=Math.min(y0,n.y-z.h/2);y1=Math.max(y1,n.y+z.h/2+14);});
+bodies.push(Object.assign({a:r,set:new Set(mem.map(n=>n.id))},r.stash?boxFor(r):{x0:x0-18,y0:y0-36,x1:x1+18,y1:y1+16}));});
+const shove=(A,B,fa,fb,gap,axis)=>{gap=gap||0;const dx=Math.min(A.x1,B.x1)-Math.max(A.x0,B.x0)+gap,dy=Math.min(A.y1,B.y1)-Math.max(A.y0,B.y0)+gap;if(dx<=0||dy<=0)return;
+const ax=(A.x0+A.x1)/2,ay=(A.y0+A.y1)/2,bx=(B.x0+B.x1)/2,by=(B.y0+B.y1)/2;if(axis?axis[0]==="x":dx<dy){const s=axis==="x+"?1:axis==="x-"?-1:bx>=ax?1:-1,p=dx*.7;fa.x-=s*p;fb.x+=s*p;}else{const s=by>=ay?1:-1,p=dy*.7;fa.y-=s*p;fb.y+=s*p;}};
+bodies.forEach((B,i)=>{const lp=isLoopMap(),axOf=r=>{if(!lp||!(r.kind==="main"||r.kind==="inline"))return null;if(isRet(r)||isRet(B.a))return"y";const hr=H.get(r.id),hb=H.get(B.a.id);return hr&&hb?(hr.x>=hb.x?"x+":"x-"):"x";};S.nodes.forEach(n=>{if(B.set.has(n.id)||bodies.some(o=>o.set.has(n.id)))return;const z=size(n),m=20;
+
+shove(B,{x0:n.x-z.w/2-m,x1:n.x+z.w/2+m,y0:n.y-z.h/2-m-(n.role?18:0),y1:n.y+z.h/2+m+(n.role==="terminus"?70:14)},F.get(B.a.id),F.get(n.id),0,axOf(n));});
+for(let j=i+1;j<bodies.length;j++)shove(B,bodies[j],F.get(B.a.id),F.get(bodies[j].a.id),40,axOf(bodies[j].a));});
+S.nodes.forEach(n=>{if(fixed(n)){if(n.pin&&onRow(n)&&n.kind==="main"&&H.get(n.id)){n.y+=(H.get(n.id).y-n.y)*.35*Math.max(alpha,.25);}vel.delete(n.id);return;}const f=F.get(n.id),v=vel.get(n.id)||{x:0,y:0};v.x=(v.x+f.x)*.55;v.y=(v.y+f.y)*.55;vel.set(n.id,v);n.x+=v.x*alpha;n.y+=v.y*alpha;});}
+let fitWhenSettled=false,hoverG=null,prevSk=null,prevLab="",prevVerb="",prevT=0,hovSk=null;
+/* hold over a + for a second and the graft is drawn in its place: the node and the lines it would make */
+function armPrev(h,lab,verb){clearTimeout(prevT);const had=prevSk!=null;prevSk=null;
+if(h&&h.t==="sock"&&SK[h.i]&&["ins","par","fork"].includes(SK[h.i].t)){const i=h.i;prevT=setTimeout(()=>{const still=drag?(hl&&hl.t==="sock"&&hl.i===i):hovSk===i;if(still&&SK[i]){prevSk=i;prevLab=lab;prevVerb=verb;drawMap();setHint();}},1000);}
+if(had){drawMap();setHint();}}
+function clearPrev(){clearTimeout(prevT);if(prevSk!=null){prevSk=null;drawMap();}}
+/* an opened block's outline, with a band along the top for its node palette */
+const PALS={gain:"K",sum:"Σ",int:"∫",der:"d/dt",lag:"lag",dead:"θ delay",samp:"sample",zoh:"D/A",delay:"z⁻¹",diff:"1 − z⁻¹",acc:"accum."};
+function palTypes(e){if(baseOf(e.stash)!=="pid")return["gain","sum","lag","dead","int"];return S.nodes.some(m=>m.grp===e.id&&DISC.has(m.type))||+e.stash.T>0?["gain","sum","samp","delay","diff","acc","zoh"]:["gain","sum","int","der","lag"];}
+const palW=e=>palTypes(e).reduce((s,t)=>s+tw(PALS[t],"500 11px Inter")+21,0)+15;
+function boxFor(e){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;S.nodes.forEach(n=>{if(n.grp!==e.id)return;const z=size(n);x0=Math.min(x0,n.x-z.w/2);x1=Math.max(x1,n.x+z.w/2);y0=Math.min(y0,n.y-z.h/2);y1=Math.max(y1,n.y+z.h/2+14);});
+backIn(e).forEach(b=>{y1=Math.max(y1,b.y+30);x0=Math.min(x0,b.l+6);x1=Math.max(x1,b.r-6);});
+const b={gid:e.id,x0:x0-18,y0:y0-66,x1:x1+18,y1:y1+16},w=palW(e);if(b.x1-b.x0<w){const c=(b.x0+b.x1)/2;b.x0=c-w/2;b.x1=c+w/2;}return b;}
+/* shown only while the pointer is inside the block, or while one of its chips is being dragged */
+function drawPal(b,e,L){if(!(hoverG===e.id||(drag&&drag.src==="pal"&&drag.gid===e.id)))return;let px=b.x0+10;
+palTypes(e).forEach(t=>{const w=tw(PALS[t],"500 11px Inter")+16,g=el("g",{class:"pal","data-pal":t,"data-pg":e.id},L);el("title",{},g).textContent=`Drag a ${TNAME[t]} into the block: onto a + to splice it into a line, or into space`;
+el("rect",{x:px,y:b.y0+21,width:w,height:21,rx:10.5},g);el("text",{x:px+w/2,y:b.y0+31.5},g).textContent=PALS[t];px+=w+5;});}
+/* make room after a block opens or folds: animate with gravity on, or settle at once with it off */
+function makeRoom(){fitWhenSettled=true;if(!gravity&&layoutLoop())return;if(gravity){alpha=Math.max(alpha,1);kick();return;}const g=gravity;gravity=true;alpha=1;for(let i=0;i<160&&alpha>.02;i++){settleStep();alpha*=.965;}alpha=0;gravity=g;fitWhenSettled=false;render();fit();render();}
+function nudge(a){if(gravity){alpha=Math.max(alpha,a||1);kick();}else layoutLoop();}
+function kick(){if(!raf)raf=requestAnimationFrame(loop);}
+function tweenStep(){if(!TW)return false;const k=Math.min(1,(performance.now()-TW.t0)/TW.d),e=1-Math.pow(1-k,3);TW.to.forEach((p,id)=>{const n=get(id),f=TW.from.get(id);if(n&&f){n.x=f.x+(p.x-f.x)*e;n.y=f.y+(p.y-f.y)*e;}});if(k>=1){TW=null;if(fitWhenSettled){fitWhenSettled=false;fit();}render();}return true;}
+function loop(ts){raf=0;const dt=tPrev?Math.min(.05,(ts-tPrev)/1000):.016;tPrev=ts;let moved=tweenStep();
+if(alpha>.02){settleStep();moved=true;alpha*=.965;if(alpha<=.02)alpha=0;}
+if(run)simStep(dt);
+if(moved){drawMap();if(!alpha){if(fitWhenSettled){fitWhenSettled=false;fit();}render();}}else if(run){drawLive();if(unstable)setHint();}
+if(alpha||run||TW)raf=requestAnimationFrame(loop);else tPrev=0;}
+
+function vb(){const w=stage.clientWidth||680,h=stage.clientHeight||500;svg.setAttribute("viewBox",`${V.cx-w*V.s/2} ${V.cy-h*V.s/2} ${w*V.s} ${h*V.s}`);}
+function fit(){if(!S.nodes.length)return;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;S.nodes.forEach(n=>{const z=size(n);x0=Math.min(x0,n.x-z.w/2-(CMPP.has(n.id)?56:0));x1=Math.max(x1,n.x+z.w/2);y0=Math.min(y0,n.y-z.h/2-(n.kind==="part"?70:20));y1=Math.max(y1,n.y+z.h/2+(n.role==="terminus"?70:36));});
+S.nodes.forEach(n=>{if(n.stash)y1=Math.max(y1,boxFor(n).y1+8);});
+SK.forEach(s=>{x0=Math.min(x0,s.x-20);x1=Math.max(x1,s.x+20);y0=Math.min(y0,s.y-20);y1=Math.max(y1,s.y+20);});
+const W=stage.clientWidth||680,H=stage.clientHeight||500;V.cx=(x0+x1)/2;V.cy=(y0+y1)/2+12;V.s=Math.min(4,Math.max(.4,(x1-x0+120)/W,(y1-y0+150)/H));vb();}
+function wp(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+function inStage(e){const r=stage.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;}
+function el(tag,a,parent){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);parent.append(e);return e;}
+function ln(L,a,b,w,dash,op,cls){return el("line",{x1:a.x,y1:a.y,x2:b.x,y2:b.y,class:cls||"ln","stroke-width":w,"stroke-dasharray":dash||"none",opacity:op||1},L);}
+function boxAround(L,n,pad,a){const z=size(n);return el("rect",Object.assign({x:n.x-z.w/2-pad,y:n.y-z.h/2-pad,width:z.w+2*pad,height:z.h+2*pad,rx:(n.kind==="center"?44:z.rx)+pad},a),L);}
+/* a signal into a folded controller ends at its comparator */
+/* lines to and from a transmitter swing round as quarter curves, so the loop reads as a rounded rectangle */
+function bend(e,A,B){if(e.inner!=null||!isLoopMap())return null;const oa=outerOf(A),ob=outerOf(B);if(!isRet(oa)&&!isRet(ob))return null;if(Math.abs(B.x-A.x)<30||Math.abs(B.y-A.y)<30)return null;
+const cp=CMPP.get(e.b),Bt=cp||B,c=Bt.y>A.y?{x:A.x,y:Bt.y}:{x:Bt.x,y:A.y},S0=edgeEnd(c,A),E=cp?{x:cp.x,y:cp.y+(c.y>cp.y?18:-18)}:tgt(e,c,B);return{S:S0,c,E};}
+/* a loop inside a block: the line that runs back against the flow leaves its node, passes under everything between and comes up into its target */
+let IB=new Map();
+function innerBack(own,edges,dir){const out=new Map(),ids=new Set(own.map(n=>n.id)),es=edges.filter(e=>isSig(e)&&!e.tap&&ids.has(e.a)&&ids.has(e.b)&&e.a!==e.b),nx=new Map();es.forEach(e=>{if(!nx.has(e.a))nx.set(e.a,[]);nx.get(e.a).push(e.b);});
+const reach=(a,b)=>{const seen=new Set([a]),q=[a];while(q.length){const i=q.pop();if(i===b)return true;(nx.get(i)||[]).forEach(j=>{if(!seen.has(j)){seen.add(j);q.push(j);}});}return false;},done=[];
+es.filter(e=>(get(e.b).x-get(e.a).x)*dir<-10&&reach(e.b,e.a)).sort((p,q)=>Math.abs(get(p.a).x-get(p.b).x)-Math.abs(get(q.a).x-get(q.b).x)).forEach(e=>{const A=get(e.a),B=get(e.b),za=size(A),zb=size(B),sum=!!zb.circle,S={x:A.x+dir*za.w/2,y:A.y},xa=S.x+dir*(14+7*done.filter(d=>Math.abs(d.sx-S.x)<20).length),E=sum?{x:B.x,y:B.y+zb.h/2+3}:{x:B.x-dir*(zb.w/2+3),y:B.y},xb=sum?B.x:B.x-dir*(zb.w/2+19);
+const l=Math.min(xa,xb),r=Math.max(xa,xb);let y=Math.max(A.y,B.y)+46;own.forEach(n=>{const z=size(n);if(n.x+z.w/2>l-4&&n.x-z.w/2<r+4)y=Math.max(y,n.y+z.h/2+32);});
+done.forEach(d=>{if(d.l<r+8&&d.r>l-8)y=Math.max(y,d.y+18);});done.push({l,r,y,sx:S.x});const R=Math.max(8,Math.min(34,(r-l)/2)),
+path=P=>`M${S.x} ${S.y}Q${xa} ${S.y} ${xa} ${S.y+16}L${xa} ${y-R}Q${xa} ${y} ${xa-dir*R} ${y}L${xb+dir*R} ${y}Q${xb} ${y} ${xb} ${y-R}`+(sum?`L${P.x} ${P.y}`:`L${xb} ${E.y+14}Q${xb} ${E.y} ${P.x} ${P.y}`);
+out.set(e,{E,path,y,l,r,M:{x:(l+r)/2,y},ux:sum?0:dir,uy:sum?-1:0});});return out;}
+const backIn=e=>innerBack(S.nodes.filter(n=>n.grp===e.id),S.edges.filter(x=>x.inner===e.id),objOf(e.stash)==="tx"?-1:1);
+function allBack(){const m=new Map();S.nodes.forEach(n=>{if(n.stash)backIn(n).forEach((v,k)=>m.set(k,v));else if(n.sub===n.id&&n.grp==null)innerBack(S.nodes.filter(k=>k.sub===n.id),S.edges.filter(x=>x.subOf===n.id),1).forEach((v,k)=>m.set(k,v));});return m;}
+const qd=(b,E)=>`M${b.S.x} ${b.S.y}Q${b.c.x} ${b.c.y} ${E.x} ${E.y}`;
+function tgt(e,A,B){const cp=e.inner==null&&CMPP.get(e.b);if(cp){const dx=cp.x-A.x,dy=cp.y-A.y,l=Math.hypot(dx,dy)||1;return{x:cp.x-dx/l*18,y:cp.y-dy/l*18};}return edgeEnd(A,B);}
+function edgeEnd(A,B){const z=size(B),dx=B.x-A.x,dy=B.y-A.y,hv=z.h/2+(dy<0&&B.kind!=="part"?20:3),t=Math.min(dx?(z.w/2+3)/Math.abs(dx):1e9,dy?hv/Math.abs(dy):1e9,1);return{x:B.x-dx*t,y:B.y-dy*t};}
+
+function drawMap(){
+svg.innerHTML="";vb();IB=allBack();SK=sockets();CMPP=new Map();S.nodes.forEach(n=>{if(isCtl(n)&&!n.stash&&n.grp==null&&n.role!=="source"){const z=size(n);CMPP.set(n.id,{x:n.x-z.w/2-36,y:n.y,dir:actOf(n)==="direct",n});}});const sig=loopSig();if(sig!==LSIG){LSIG=sig;GST=new Map();LOOPS=findLoops();}
+const GB=el("g",{},svg),L=el("g",{},svg),CU=el("g",{},svg),EL=el("g",{},svg),G=el("g",{},svg),RL=el("g",{},svg),SL=el("g",{},svg),NL=el("g",{},svg),OV=el("g",{},svg),BL=el("g",{},svg),OB=el("g",{},svg);
+LY={CU,G,OV};GBOX=[];
+S.nodes.forEach(e=>{if(!e.stash)return;
+const b=boxFor(e);GBOX.push(b);const s=e.stash;
+el("rect",{x:b.x0,y:b.y0,width:b.x1-b.x0,height:b.y1-b.y0,rx:12,class:"gbox"},GB);drawPal(b,e,GB);
+{const g=el("g",{class:"mbtn","data-fold":e.id},OB);el("title",{},g).textContent="Fold this block back into one (E)";el("rect",{x:b.x1-58,y:b.y0+4,width:52,height:20,rx:10},g);el("text",{x:b.x1-32,y:b.y0+14},g).textContent="– fold";}const gs=gstate(e.id),bs=baseOf(s),nm=s.name||TNAME[bs];
+el("text",{x:b.x0+10,y:b.y0+13,class:"glab"},GB).textContent=gs.std?`${nm} · ${bs==="pid"?kindName(gs.q).replace(/^PID, /,""):chainText(gs.q)}`:`${nm} · ${bs==="pid"?gs.fit.name+" – Custom ≈ "+ctlText(gs.fit):OBJ[objOf({type:"custom",base:bs})].toLowerCase()+" – custom ≈ K "+num(gs.fit.K)}`;});
+S.nodes.forEach(r=>{if(r.sub!==r.id||!r.subStash)return;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;S.nodes.forEach(n=>{if(n.sub!==r.id)return;const z=size(n);x0=Math.min(x0,n.x-z.w/2);x1=Math.max(x1,n.x+z.w/2);y0=Math.min(y0,n.y-z.h/2);y1=Math.max(y1,n.y+z.h/2+12);});
+IB.forEach((b,x)=>{if(x.subOf===r.id){y1=Math.max(y1,b.y+4);x0=Math.min(x0,b.l);x1=Math.max(x1,b.r);}});
+el("rect",{x:x0-10,y:y0-26,width:x1-x0+20,height:y1-y0+34,rx:9,class:"sbox"},GB);el("text",{x:x0-4,y:y0-15,class:"slab"},GB).textContent=`${SYM[r.subStash.type]}: ${FX[r.subStash.type]}`;});
+const showL=hlLoop>=0?hlLoop:pinLoop,lset=new Set(showL>=0&&LOOPS[showL]?LOOPS[showL].edges.map(p=>p[0]+">"+p[1]):[]);
+S.edges.forEach((e,i)=>{const A=get(e.a),B=get(e.b);if(!A||!B)return;
+if(e.k==="heavy")ln(L,A,B,1.8);else if(e.k==="thin")ln(L,A,B,Math.max(.4,.9-.18*((e.d||1)-1)));
+else if(isSig(e)){const cp=e.inner==null?CMPP.get(e.b):null,neg=cp?((e.w==="neg")!==cp.dir):e.w==="neg",ib=IB.get(e),bd=ib?null:bend(e,A,B),E=ib?ib.E:bd?bd.E:tgt(e,A,B),T=bd?bd.c:A,Ln=Math.hypot(E.x-T.x,E.y-T.y)||1,ux=ib?ib.ux:(E.x-T.x)/Ln,uy=ib?ib.uy:(E.y-T.y)/Ln;
+if(ib){if(lset.has(e.a+">"+e.b))el("path",{d:ib.path(E),class:"lh",fill:"none","stroke-width":8},L);el("path",{d:ib.path({x:E.x-ux*6,y:E.y-uy*6}),class:neg?"sneg":"ln",fill:"none","stroke-width":1.1,"data-ret":1},L);}
+else if(bd){if(lset.has(e.a+">"+e.b))el("path",{d:qd(bd,E),class:"lh",fill:"none","stroke-width":8},L);el("path",{d:qd(bd,{x:E.x-ux*6,y:E.y-uy*6}),class:neg?"sneg":"ln",fill:"none","stroke-width":1.5},L);}
+else{if(lset.has(e.a+">"+e.b))ln(L,A,E,8,null,1,"lh");
+ln(L,A,{x:E.x-ux*6,y:E.y-uy*6},e.inner!=null?1.1:1.5,null,1,e.tap?"tap":neg?"sneg":"ln");}
+el("path",{d:`M${E.x} ${E.y}L${E.x-ux*12-uy*5} ${E.y-uy*12+ux*5}L${E.x-ux*12+uy*5} ${E.y-uy*12-ux*5}Z`,class:neg?"ahn":"ah"},L);
+if(cp){const M={x:E.x-ux*24,y:E.y-uy*24},g=el("g",{class:"sg"+(neg?" n":"")},L);el("circle",{cx:M.x,cy:M.y,r:8},g);el("text",{x:M.x,y:M.y},g).textContent=neg?"−":"+";
+let px=-uy,py=ux;if(py>0){px=-px;py=-py;}el("text",{x:M.x+px*17,y:M.y+py*17,class:"port"},L).textContent=e.w==="neg"?"PV":"SP";}
+else if(neg||(e.inner==null&&B.type==="sum")){const f=e.inner!=null?.7:.55,M=bd||ib?{x:E.x-ux*24,y:E.y-uy*24}:{x:A.x+(E.x-A.x)*f,y:A.y+(E.y-A.y)*f},g=el("g",{class:"sg"+(neg?" n":"")},L);el("circle",{cx:M.x,cy:M.y,r:8},g);el("text",{x:M.x,y:M.y},g).textContent=neg?"−":"+";}}
+else ln(L,A,B,e.w==="heavy"?1.8:1,e.w==="heavy"?"none":"7 3 1 3");
+if(mode==="link"&&e.k==="link"){const ib=IB.get(e),h=ib?el("path",{d:ib.path(ib.E),class:"hit",fill:"none","stroke-width":14},EL):ln(EL,A,B,14,null,1,"hit");h.setAttribute("data-edge",i);}});
+S.nodes.forEach(n=>{if(n.kind==="tack"){const p=get(n.par);if(p)ln(L,p,n,.8,"2 4");}else if(n.kind==="rider")mains().forEach(m=>ln(L,n,m,.7,"5 5",.5));});
+if(drag&&drag.src==="rider"&&drag.p){mains().forEach(m=>ln(L,drag.p,m,.8,null,1,"pv"));el("rect",{x:drag.p.x-55,y:drag.p.y-16,width:110,height:32,rx:7,class:"r-rider"},L);}
+if(drag&&drag.src==="link"&&drag.p){const A=get(drag.id);if(A)ln(L,A,drag.p,1.2,null,1,"lp");}
+S.nodes.forEach(n=>{if(n.role==="source")boxAround(RL,n,5,{fill:"none",stroke:"var(--cur)","stroke-width":1.8});
+else if(n.role==="terminus"){boxAround(RL,n,4,{fill:"none",stroke:"var(--cur)","stroke-width":1});boxAround(RL,n,9,{fill:"none",stroke:"var(--cur)","stroke-width":1});}});
+CMPP.forEach((c,id)=>{const n=c.n,z=size(n),g=el("g",{class:"cmp"+(c.dir?" dir":""),"data-cmp":id},NL);el("title",{},g).textContent=`Comparator, ${c.dir?"direct":"reverse"} action: error = ${c.dir?"PV − SP":"SP − PV"}. Click to switch.`;
+el("circle",{cx:c.x,cy:c.y,r:15},g);el("text",{x:c.x,y:c.y},g).textContent="Σ";el("text",{x:c.x,y:c.y-24,class:"cl"},g).textContent=c.dir?"direct":"reverse";
+const x2=n.x-z.w/2-1;ln(L,{x:c.x+15,y:c.y},{x:x2-8,y:c.y},1.5);el("path",{d:`M${x2} ${c.y}L${x2-12} ${c.y-5}L${x2-12} ${c.y+5}Z`,class:"ah"},L);});
+if(prevSk!=null&&SK[prevSk]){const k=SK[prevSk],pv={x:k.x,y:k.y},dl=(a,b)=>el("line",{x1:a.x,y1:a.y,x2:b.x,y2:b.y,class:"pvw"},OV);
+if(k.t==="fork")dl(get(k.from),pv);else{const A=get(k.edge.a),B=get(k.edge.b);if(k.t==="ins"){const ib=IB.get(k.edge);if(ib)el("path",{d:ib.path(ib.E),fill:"none",class:"pvx"},OV);else el("line",{x1:A.x,y1:A.y,x2:B.x,y2:B.y,class:"pvx"},OV);}dl(A,pv);dl(pv,B);}
+const t=prevLab,w=tw(t,"500 12px Inter")+18,pg=el("g",{class:"pvg","data-sock":prevSk},OV);el("title",{},pg).textContent=drag?"Let go to place it here, or keep holding and move to another +":"Click to add it here";
+el("rect",{x:pv.x-w/2,y:pv.y-13,width:w,height:26,rx:6,class:"pvb"},pg);el("text",{x:pv.x,y:pv.y,class:"pvt"},pg).textContent=t;
+el("text",{x:pv.x,y:pv.y+28,class:"pvt s"},pg).textContent=`${prevVerb}${k.t==="ins"?"in series":k.t==="par"?"in parallel":k.last?"after the output":"on a new branch"}`;}
+const sv=drag?(drag.src==="pool"||drag.src==="pal"||drag.regrow):(showSock&&mode==="grow");
+if(sv)SK.forEach((s,i)=>{if(i===prevSk)return;if(drag&&drag.src==="node"&&drag.regrow&&!drag.part&&!s.outer)return;if(drag&&drag.src==="pal"&&s.gid!==drag.gid)return;if(drag&&drag.part&&s.gid==null)return;const on=hl&&hl.t==="sock"&&hl.i===i;const g=el("g",{class:"sock"+(on?" on":"")+(s.t==="ins"||s.t==="par"||s.t==="fork"?" in":""),"data-sock":i},SL);
+el("title",{},g).textContent={corner:"Add shoulder",tack:"Add tack-on",center:"Add centre block",extend:"Extend lineage",ins:"Insert a node in series on this line",par:"Grow a parallel branch beside this line",fork:s.last?"Carry on past the output with a new node":"Branch a new line off this node"}[s.t];
+el("circle",{cx:s.x,cy:s.y,r:s.t==="ins"||s.t==="par"||s.t==="fork"?(on?11:6.5):(on?15:9)},g);el("text",{x:s.x,y:s.y},g).textContent="+";});
+S.nodes.forEach(n=>{const on=(hl&&hl.t==="node"&&hl.id===n.id)||linkFrom===n.id||sel===n.id;const g=el("g",{class:"node","data-node":n.id},NL);const z=size(n);
+if(n.kind==="center"){el("circle",{cx:n.x,cy:n.y,r:44,class:"c-center"+(on?" sel":"")},g);el("text",{x:n.x,y:n.y,class:n.name?"x-center":"x-blank"},g).textContent=n.name||"centre";}
+else if(z.circle){el("circle",{cx:n.x,cy:n.y,r:17,class:z.r+(on?" sel":"")},g);el("text",{x:n.x,y:n.y,class:z.x},g).textContent="Σ";}
+else{el("rect",{x:n.x-z.w/2,y:n.y-z.h/2,width:z.w,height:z.h,rx:z.rx,class:z.r+(on?" sel":"")},g);el("text",{x:n.x,y:n.y,class:z.x},g).textContent=label(n)||"name";}
+const pr=params(n);if(pr)el("text",{x:n.x,y:n.y+z.h/2+10,class:"x-param"},BL).textContent=pr;
+const ob=objOf(n),cap=n.kind!=="part"&&n.grp==null&&["ctl","proc","tx","fce"].includes(ob)?OBJ[ob].toLowerCase():"";
+if(n.role||cap)el("text",{x:n.x,y:n.y-z.h/2-(n.role==="terminus"?17:12),class:n.role?"badge":"kcap"},BL).textContent=[n.role?(n.role==="source"?"input":"PV"):"",cap].filter(Boolean).join(" · ");
+if(gravity&&n.pin)el("circle",{cx:n.x+z.w/2-2,cy:n.y-z.h/2+2,r:3,fill:"var(--line)"},BL);
+if(sel===n.id&&!n.stash&&n.grp==null&&n.sub==null&&n.role!=="source"&&["ctl","proc","tx","fce"].includes(objOf(n))){const g=el("g",{class:"mbtn","data-open":n.id},OB);el("title",{},g).textContent="Open into its math nodes (E)";el("rect",{x:n.x+z.w/2-22,y:n.y-z.h/2-12,width:48,height:20,rx:10},g);el("text",{x:n.x+z.w/2+2,y:n.y-z.h/2-2},g).textContent="+ open";}});
+if(run)drawLive();}
+
+function drawLive(){const{CU,G,OV}=LY;if(!CU)return;CU.textContent="";G.textContent="";OV.textContent="";
+sigEdges().forEach(e=>{const A=get(e.a),B=get(e.b);if(!A||!B)return;const v=(e.w==="neg"?-1:1)*(Y.get(e.a)||0),m=Math.abs(v)/scale;if(m<.01)return;
+const ib=IB.get(e),bd=ib?null:bend(e,A,B),l=bd||ib?el("path",{d:ib?ib.path(ib.E):qd(bd,bd.E),class:v<0?"cut":"cu",fill:"none","stroke-width":4,"stroke-dasharray":"3 9",opacity:Math.min(1,.3+m)},CU):ln(CU,A,tgt(e,A,B),4,"3 9",Math.min(1,.3+m),v<0?"cut":"cu");l.setAttribute("stroke-dashoffset",-(phase.get(`s${e.a}-${e.b}`)||0));});
+S.nodes.forEach(n=>{const y=Y.get(n.id)||0,m=Math.abs(y)/scale,z=size(n);
+if(m>.02)boxAround(G,n,4,{fill:y<0?"var(--ten)":"var(--cur)",opacity:Math.min(.55,m*.5)});
+if(SATN.get(n.id)){const lim=n.type==="fce"?"stroke at its limit":"output at its limit";el("text",{x:n.x,y:n.y-z.h/2-26,class:"satl"},OV).textContent=lim;}
+const tm=TERMS.get(n.id);el("text",{x:n.x,y:n.y+z.h/2+(params(n)?25:12),class:"x-val"},OV).textContent=n.type==="pid"&&tm?`${fmt(y)}  (P ${fmt(tm.p)} · I ${fmt(tm.i)} · D ${fmt(tm.d)})`:fmt(y);
+if(n.role==="terminus"){const a=(HIST.get(n.id)||[]).slice(-360);const W=150,H=40,x0=n.x-W/2,y0=n.y+z.h/2+36;el("rect",{x:x0,y:y0,width:W,height:H,rx:4,class:"spk-bg"},OV);
+if(a.length>1){let lo=Math.min(0,...a.map(p=>p[1])),hi=Math.max(1e-9,...a.map(p=>p[1]));const src=S.nodes.find(s=>s.role==="source");if(src){lo=Math.min(lo,src.val);hi=Math.max(hi,src.val);}const span=hi-lo||1,t0=a[0][0],ts=(a[a.length-1][0]-t0)||1;
+const X=t=>x0+4+(t-t0)/ts*(W-8),Yv=v=>y0+H-4-(v-lo)/span*(H-8);
+if(src){const yy=Yv(src.val);el("line",{x1:x0+4,y1:yy,x2:x0+W-4,y2:yy,class:"spk-sp"},OV);}
+a.forEach((p,i)=>{if(p[2]&&i){const x1=X(a[i-1][0]),x2=X(p[0]);el("rect",{x:x1,y:y0+H-3,width:Math.max(.8,x2-x1),height:3,class:"spk-sat"},OV);}});
+el("polyline",{points:a.map(p=>`${X(p[0]).toFixed(1)},${Yv(p[1]).toFixed(1)}`).join(" "),class:"spk"},OV);
+if(a.some(p=>p[2]))el("text",{x:x0+W-4,y:y0+H+9,class:"spk-satt"},OV).textContent="red: an output at its limit";}}});}
+
+function loopsPanel(){const list=$("lList");$("tbLoops").textContent=LOOPS.length?`Loops (${LOOPS.length})`:"Loops";list.textContent="";
+const p0=t=>{const p=document.createElement("p");p.className="note";p.textContent=t;list.append(p);};
+if(!LOOPS.length){p0(sigEdges().length?"No closed loop yet. Draw a signal line back to an earlier block to close one.":"Choose Signal + or Signal − under Line and draw arrows between blocks. Closed loops appear here with their gain and stability.");return;}
+const cnt=new Map();LOOPS.forEach(l=>l.nodes.forEach(n=>cnt.set(n.id,(cnt.get(n.id)||0)+1)));const casc=LOOPS.filter(l=>l.masters.length);
+if(casc.length)p0(`Cascade. The inner loop is analysed with ${casc[0].masters.join(", ")} in manual, the way you tune it first. The outer loop is analysed with the inner loop closed and running. Tune the inner loop to be several times faster than the outer.`);
+else if([...cnt.values()].some(v=>v>1))p0("Some loops share blocks. Each is analysed with the others left closed, so treat its margin as indicative.");
+LOOPS.forEach((l,i)=>{const r=document.createElement("div");r.className="lrow"+(pinLoop===i?" on":"");
+const a=document.createElement("div");a.className="path";a.textContent=l.label;
+const b=document.createElement("div");b.className="gain";const s=document.createElement("span");const bad=l.fr&&!l.fr.none&&l.fr.gm<1;
+s.className=l.neg&&!bad?"neg":"pos";s.textContent=l.open?"Open (manual)":(l.neg?"Negative":"Positive")+(bad?", unstable":"");
+b.append(`Loop gain ${l.L==null?"— (integrating)":num(l.L)} · `,s,` · lag Στ ${num(l.tau)} s${l.th?` · θ ${num(l.th)} s`:""}${l.masters.length?" · inner loop":l.inner.length?` · outer loop, around ${l.inner.join(", ")}`:l.nctl>1?` · ${l.nctl} controllers`:""}`);
+const p=document.createElement("p");p.textContent=verdict(l);r.append(a,b,p);
+r.onpointerenter=()=>{hlLoop=i;drawMap();};r.onpointerleave=()=>{hlLoop=-1;drawMap();};r.onclick=()=>{pinLoop=pinLoop===i?-1:i;render();};list.append(r);});
+const hit=[...SATT.entries()].filter(([,t])=>t>0).map(([id,t])=>{const n=get(id);return n?`${tagOf(n)} ${n.type==="fce"?"stroke":"output"} for ${num(t)} s`:null;}).filter(Boolean);
+if(hit.length){const p=document.createElement("p");p.className="note satn";p.textContent=`This run hit a limit: ${hit.join(", ")}. The gain, margin and period above are linear, so they assume no limits; on the plant this tuning is slower or more sluggish to recover than they suggest.`;list.append(p);}}
+
+const show=(id,on)=>{$(id).style.display=on?"":"none";};
+function eqHTML(n){const c=coef(n),d=toIdeal(c),s=toSeries(c),r=num,off=(v,u)=>v?r(v)+u:"off";
+return`<div><b>Same controller in other forms</b></div><div>Ideal: Kc ${r(d.Kc)}, Ti ${off(d.Ti," s")}, Td ${off(d.Td," s")}</div>`+
+(s?`<div>Series: Kc ${r(s.Kc)}, Ti ${off(s.Ti," s")}, Td ${off(s.Td," s")}</div>`:`<div>Series: not possible, Ti &lt; 4·Td</div>`)+
+`<div>Parallel: Kp ${r(c.P)}, Ki ${r(c.I)}/s, Kd ${r(c.D)} s</div><div>PB ${d.Kc?r(100/d.Kc)+"%":"—"} · ${d.Ti?`${r(60/d.Ti)} repeats/min · ${r(d.Ti/60)} min/repeat`:"no integral"}</div>`+
+(n.T>0?`<div>Digital, per sample: Kp ${r(c.P)}, Ki·T ${r(c.I*n.T)}, Kd/T ${r(c.D/n.T)}</div>`:"");}
+/* the panel for the selected object or node: its subtype on top, the rest in small tabs */
+const mk=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
+function perr(t){const p=$("pErr");if(p)p.textContent=t||"";}
+function prow(par,lab,ctrl,tip,wide){const l=mk("label","prow"+(wide?" wide":""));l.append(mk("span",null,lab),ctrl);if(tip)l.title=tip;par.append(l);return l;}
+function numIn(n,f,o){o=o||{};const i=mk("input");i.type="number";i.step="any";i.value=n[f]??"";if(o.min!=null)i.min=o.min;i.addEventListener("input",()=>perr(""));
+i.onchange=()=>{const v=parseFloat(i.value);if(!isFinite(v)||(o.min!=null&&v<o.min)||(o.pos&&v<=0)){perr(o.pos?"Enter a number above 0":o.min!=null?`Enter a number of ${o.min} or more`:"Enter a number");i.value=n[f];return;}
+if(n[f]===v)return;push();if(f==="co"&&run)COEV.push({t:simT,id:n.id,from:+n.co,to:v});n[f]=v;if(o.after)o.after(v);if(f==="T")shareT(n);if(o.rebuild)propsFor=undefined;render();};return i;}
+function selIn(opts,val,on,aria){const s=mk("select");opts.forEach(([v,t])=>{const o=mk("option",null,t);o.value=v;s.append(o);});s.value=val;s.onchange=()=>on(s.value);if(aria)s.setAttribute("aria-label",aria);return s;}
+function txtIn(val,ph,on){const i=mk("input");i.type="text";i.value=val||"";if(ph)i.placeholder=ph;i.onchange=()=>on(i.value.trim());return i;}
+function pbtn(par,t,fn,tip){const b=mkBtn(t,fn,tip);par.append(b);return b;}
+const ACTS=[["reverse","Reverse, e = SP − PV"],["direct","Direct, e = PV − SP"]];
+const MATHOPTS=[["gain","Gain K"],["sum","Sum Σ"],["int","Integrator ∫"],["der","Derivative d/dt"],["lag","Lag 1/(τs + 1)"],["dead","Dead time e^(−θs)"],["samp","Sampler (T)"],["zoh","D/A hold"],["delay","Delay z⁻¹"],["diff","Difference 1 − z⁻¹"],["acc","Accumulator 1/(1 − z⁻¹)"]];
+const PTAB={};
+function fillProps(force){const box=$("props"),n=sel!=null?get(sel):null;if(!n){if(propsFor!==null){propsFor=null;box.textContent="";box.append(mk("p","empty","Click an object or a node to see its settings here. Opened blocks have a fold button on their outline; a selected object has an open button on its corner."));}return;}
+if(propsFor===sel&&!force){const q=$("pEq");if(q&&n.type==="pid")q.innerHTML=eqHTML(n);return;}propsFor=sel;box.textContent="";
+const ob=objOf(n),inner=n.grp!=null||n.sub!=null,g=grpOf(n),key=inner?"node":ob;
+const H=mk("div","ph"),hd=mk("div");hd.append(mk("span","t",n.name||label(n)||OBJ[ob]));
+hd.append(mk("span","sub",inner?`Node of ${g?(g.stash.name||TNAME[baseOf(g.stash)]):"an opened formula"}${g&&!gstate(g.id).std?", now custom":""}`:[OBJ[ob],n.type!=="var"?n.tag:""].filter(Boolean).join(" · ")));
+const x=mk("button",null,"×");x.title="Close (Esc)";x.setAttribute("aria-label","Close panel");x.onclick=()=>{sel=null;render();};H.append(hd,x);box.append(H);
+const top=mk("div","ptop"),tabs=[],C={top,tab:name=>{const d=mk("div","ptab");tabs.push({name,el:d});return d;}};box.append(top);
+({ctl:panelCtl,proc:panelProc,tx:panelTx,fce:panelFce,var:panelVar,math:panelMath})[inner?"math":ob](C,n);
+if(!inner){const t=C.tab("Info");prow(t,"Name",txtIn(n.name,ob==="var"?autoName(n):"",v=>{if(v===n.name)return;push();n.name=v;propsFor=undefined;render();}),ob==="var"?"Leave empty to name it after its object":null);
+if(ob!=="var"&&ob!=="math")prow(t,"Tag",txtIn(n.tag,ob==="ctl"?"TIC-101":ob==="tx"?"TT-101":ob==="fce"?"TV-101":"",v=>{push();n.tag=v;propsFor=undefined;render();}),"Instrument tag, for the survey table");
+prow(t,"Role",selIn([["","In the loop"],["source","Input"],["terminus","PV, trend shown"]],n.role||"",v=>{push();n.role=v||null;propsFor=undefined;render();}),"An input steps when a run starts; the PV shows its trend");
+const ta=mk("textarea");ta.value=n.notes||"";ta.placeholder="Notes: valve sticks below 10%";ta.setAttribute("aria-label","Notes");ta.onchange=()=>{push();n.notes=ta.value;save();};t.append(ta);}
+const live=tabs.filter(t=>t.el.children.length);if(live.length){const cur=live.some(t=>t.name===PTAB[key])?PTAB[key]:live[0].name;
+if(live.length>1){const bar=mk("div","ptabs");bar.setAttribute("role","tablist");live.forEach(t=>{const b=mk("button",null,t.name);b.setAttribute("role","tab");b.setAttribute("aria-pressed",t.name===cur);
+b.onclick=()=>{PTAB[key]=t.name;bar.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));live.forEach(z=>{z.el.hidden=z!==t;});};bar.append(b);});box.append(bar);}
+live.forEach(t=>{t.el.hidden=t.name!==cur;box.append(t.el);});}
+const a=mk("div","pact"),isObj=["ctl","proc","tx","fce"].includes(ob)&&!inner;
+if(n.sub!=null)pbtn(a,"Fold formula (E)",()=>collapseAtom(n.sub),"Fold this formula back into one node");else if(atomSpec(n))pbtn(a,"Open formula (E)",()=>expandAtom(n),"Open this node's own formula as nodes");
+if(g)pbtn(a,n.sub!=null||atomSpec(n)?"Fold block (Shift+E)":"Fold block (E)",()=>collapse(g.id));
+if(isObj&&n.role!=="source")pbtn(a,"Open (E)",()=>expand(n),"Open into its math nodes");
+if(isObj)pbtn(a,"+ Variable",()=>addVar(n),`Name the signal it sends: ${VKL[OUTVK[ob]]}`);
+if(isObj&&(ob==="proc"||ob==="fce"))pbtn(a,"+ Disturbance",()=>addDist(n),"An upset that steps partway through a run");
+if(n.type==="custom")pbtn(a,"Make standard",()=>toStandard(n),"Swap the custom nodes for the standard block closest to them");
+if(a.children.length)box.append(a);
+const er=mk("p","warnc");er.id="pErr";box.append(er);}
+function presetOf(n){if(n.T>0)return n.alg==="velocity"?"dvel":"dpos";const c=coef(n),st=n.form==="series"?"pid":n.struct;if(c.D>0&&st!=="pid")return st;return c.D>0?"pid":c.I>0?"pi":"p";}
+function applyPreset(n,v){if(v==="custom")return;if(v==="scratch"){buildScratch(n);return;}push();
+if(n.type==="custom"){applyFit(n);n.type="pid";["net","fit","base"].forEach(k=>delete n[k]);RT.delete(n.id);}
+const par=n.form==="parallel",I1=()=>{if(par){if(!(n.Ki>0))n.Ki=.1;}else if(!(n.Ti>0))n.Ti=10;},I0=()=>{if(par)n.Ki=0;else n.Ti=0;},D1=()=>{if(par){if(!(n.Kd>0))n.Kd=1;}else if(!(n.Td>0))n.Td=1;},D0=()=>{if(par)n.Kd=0;else n.Td=0;};
+if(v==="dpos"||v==="dvel"){if(!(n.T>0))n.T=.5;n.alg=v==="dvel"?"velocity":"position";}
+else{n.T=0;if(v==="p"){I0();D0();n.struct="pid";}else if(v==="pi"){I1();D0();n.struct="pid";}else{I1();D1();if(v!=="pid"&&n.form==="series")applyCoef(n,coef(n),"ideal");n.struct=v;}}
+GEN++;propsFor=undefined;simReset();render();flash(`Preset applied: ${params(n,true)}.`);}
+/* a controller built from nothing but its inputs, the comparator and one gain, opened so it can be grown */
+function buildScratch(n){if(n.grp!=null||n.stash)return;push();const dir=actOf(n)==="direct";
+const nd=(id,type,name,part,ox,oy)=>({id,type,name,part,K:1,tau:0,th:0,T:0,ox,oy});
+const net={nodes:[nd("E","port","SP","e",0,0),nd("PV","port","PV","PV",0,74),nd("C","sum","","C",120,0),nd("K","gain","Kc","Kc",240,0)],
+edges:[{a:"E",b:"C",w:dir?"neg":"pos"},{a:"PV",b:"C",w:dir?"pos":"neg"},{a:"C",b:"K",w:"pos"}],taps:[],out:"K",pv:"PV"};
+Object.assign(n,{type:"custom",base:"pid",net,mode:"auto"});n.fit=compileNet(net,"pid");applyFit(n);RT.delete(n.id);expandCustom(n);
+flash("Built from scratch: SP and PV meet at the comparator, then one gain. Hover inside the block for its node types and drag one onto a + to splice it in.");}
+/* reverse or direct: a folded controller holds it as a setting; an opened or custom one flips the signs of both its inputs */
+function grpAct(gid){const C=S.nodes.find(m=>m.grp===gid&&m.part==="C"),x=C&&S.edges.find(x=>x.inner===gid&&x.a===gid&&x.b===C.id);return x&&x.w==="neg"?"direct":"reverse";}
+function setAction(n){if(!n)return;push();const g=grpOf(n);let now;
+if(g&&baseOf(g.stash)==="pid"){const pv=S.nodes.find(m=>m.grp===g.id&&m.part==="PV");S.edges.forEach(x=>{if(x.inner===g.id&&(x.a===g.id||(pv&&x.a===pv.id)))x.w=x.w==="neg"?"pos":"neg";});now=grpAct(g.id);}
+else if(n.type==="custom"&&n.net){n.net.edges.forEach(x=>{if(x.a==="E"||x.a===n.net.pv)x.w=x.w==="neg"?"pos":"neg";});n.fit=compileNet(n.net,"pid");applyFit(n);RT.delete(n.id);now=actOf(n);}
+else{n.action=actOf(n)==="direct"?"reverse":"direct";now=n.action;}
+GEN++;propsFor=undefined;simReset();render();flash(now==="direct"?"Direct action: error = PV − SP, so the output rises as the PV rises. Use it for cooling, or with a fail-open valve.":"Reverse action: error = SP − PV, so the output falls as the PV rises. Most loops, like heating through a fail-closed valve.");}
+const sub=(C,lab,opts,val,on,tip)=>{const l=prow(C.top,lab,selIn(opts,val,on,lab),tip);l.classList.add("top");return l;};
+function panelCtl(C,n){const cust=n.type==="custom";
+const pre=[["p","P"],["pi","PI"],["pid","PID"],["pi-d","PI-D, D on PV"],["i-pd","I-PD, P and D on PV"],["dpos","Digital PID, position"],["dvel","Digital PID, velocity"]];
+if(cust)pre.push(["custom",`${n.fit.name} – Custom`]);pre.push(["scratch","Build from scratch…"]);
+sub(C,"Preset",pre,cust?"custom":presetOf(n),v=>applyPreset(n,v),"A standard controller, or start from just the comparator and one gain");
+const t=C.tab("Tuning");prow(t,"Action",selIn(ACTS,actOf(n),v=>{if(v!==actOf(n))setAction(n);}),"Reverse: output falls as the PV rises. Direct: output rises with the PV. Or click the Σ beside the controller.",true);
+if(cust)t.append(mk("p","note",`Runs its ${n.net.nodes.length} nodes exactly as drawn. Compiled, closest to a standard ${n.fit.name}${n.fit.struct!=="pid"?" ("+STRUCT[n.fit.struct]+")":""}: ${ctlText(n.fit)}${n.fit.T?`, T ${num(n.fit.T)} s`:""}. E opens it.`));
+else{const par=n.form==="parallel";
+if(par){prow(t,"Kp",numIn(n,"Kp"));prow(t,"Ki (per s)",numIn(n,"Ki",{rebuild:1}));prow(t,"Kd (s)",numIn(n,"Kd",{rebuild:1}));}
+else{prow(t,"Kc",numIn(n,"Kp"),"Controller gain; proportional band = 100 / Kc %");prow(t,"Ti (s)",numIn(n,"Ti",{min:0,rebuild:1}),"Integral time in seconds per repeat; 0 turns integral off");prow(t,"Td (s)",numIn(n,"Td",{min:0,rebuild:1}),"Derivative time; 0 turns derivative off");}
+prow(t,"Sample T (s)",numIn(n,"T",{min:0,rebuild:1}),"0 is continuous. Above 0 it runs as a digital algorithm, sampling every T.");
+if(n.T>0)prow(t,"Algorithm",selIn([["position","Position"],["velocity","Velocity"]],n.alg,v=>{push();n.alg=v;propsFor=undefined;render();}),"Same response without limits; differs in how the output is built");
+t.append(mk("p","fx",n.T>0?(n.alg==="velocity"?"Δu[k] = Kp·Δe[k] + Ki·T·e[k] + (Kd/T)·Δ²e[k]":"u[k] = Kp·e[k] + Ki·T·Σe + (Kd/T)·Δe[k]"):"u = Kp·e + Ki ∫e dt + Kd de/dt"));
+const f=C.tab("Forms");prow(f,"Form",selIn([["ideal","Ideal (ISA)"],["series","Series, interacting"],["parallel","Parallel"]],n.form,v=>{const c=coef(n);push();if(!applyCoef(n,c,v)){hist.pop();propsFor=undefined;render();perr("A series controller can't reproduce this: Ti is less than 4 × Td.");return;}propsFor=undefined;render();}),"The same three numbers mean different things in each form",true);
+const q=mk("div","eq");q.id="pEq";q.innerHTML=eqHTML(n);f.append(q);}
+const lm=C.tab("Limits");lm.append(mk("p","note","Output limits in % of signal. The run holds CO inside them; the loop figures stay linear."));
+const p2=mk("div","p2"),la=mk("label",null,"CO low %"),lb=mk("label",null,"CO high %");if(n.olo==null)n.olo=0;if(n.ohi==null)n.ohi=100;if(n.bias==null)n.bias=50;la.append(numIn(n,"olo",{after:simReset}));lb.append(numIn(n,"ohi",{after:simReset}));p2.append(la,lb);lm.append(p2);
+prow(lm,"CO at operating point %",numIn(n,"bias",{after:simReset}),"The steady output before the step: limits are measured from here");
+prow(lm,"Anti-windup",selIn([["clamp","Clamping, stop integrating at a limit"],["back","Back-calculation"],["none","None, integral winds up"]],n.aw||"clamp",v=>{push();n.aw=v;simReset();propsFor=undefined;render();}),"What the integral does while the output is held at a limit");
+if(n.grp!=null||n.stash)lm.append(mk("p","note","While opened into nodes the limits are not applied; fold it to run with them."));
+const o=C.tab("Mode");prow(o,"Mode",selIn([["auto","Auto, loop closed"],["manual","Manual, loop open"]],n.mode,v=>{push();n.mode=v;if(v==="manual"&&run)n.co=num(Y.get(n.id)||0);propsFor=undefined;render();}),"Manual opens the loop: the output holds at CO",true);
+if(n.mode==="manual")prow(o,"Output CO (%)",numIn(n,"co"),"Change this while running for a bump test");}
+function customNote(C,n){C.tab("Model").append(mk("p","note",`Custom: it runs its ${n.net.nodes.length} nodes as drawn. Compiled: K ≈ ${num(n.fit.K)}${n.fit.integ?" per s":""}${n.fit.lag>0?`, lag + dead time ≈ ${num(n.fit.lag)} s`:""}. E opens it.`));}
+function panelProc(C,n){if(n.type==="custom")return customNote(C,n);const pt=ptypeOf(n),q=QTY[n.qty]||QTY.temperature,integ=n.type==="integ";
+sub(C,"Type",Object.entries(PTYPE).map(([k,v])=>[k,v.n]),pt,v=>{push();setPtype(n,v);GEN++;propsFor=undefined;simReset();render();},PTYPE[pt].d);
+const r=C.tab("Model");prow(r,"Controls",selIn(Object.entries(QTY).map(([k,v])=>[k,`${v.n}, ${v.u}`]),n.qty||"temperature",v=>{push();n.qty=v;propsFor=undefined;render();}),"What it changes, and its units: its output is the CV");
+prow(r,integ?`K (${q.u}/s per %)`:`K (${q.u} per %)`,numIn(n,"K"),"Change in the CV for each % change of its input");
+if(pt!=="integ")prow(r,integ?"Lag τ (s)":pt==="sopdt"?"τ₁ (s)":"τ (s)",numIn(n,"tau",{min:0,rebuild:1}),"Time constant");
+if(pt==="sopdt")prow(r,"τ₂ (s)",numIn(n,"tau2",{min:0,rebuild:1}));
+prow(r,"θ (s)",numIn(n,"th",{min:0}),"Dead time: transport delay before anything moves");r.append(mk("p","fx",PTYPE[pt].fx));}
+function panelTx(C,n){if(n.type==="custom")return customNote(C,n);const sn=SENS[n.sensor]||SENS.rtd,u=n.unit||sn.u;
+sub(C,"Sensor",Object.entries(SENS).map(([k,v])=>[k,v.n]),n.sensor||"rtd",v=>{push();setSensor(n,v);GEN++;propsFor=undefined;simReset();render();},`Reads ${sn.q.toLowerCase()} in ${u}; sends the PV in % of span (4–20 mA)`);
+const r=C.tab("Range"),sk=()=>{if(+n.hi>+n.lo)n.K=num(100/(n.hi-n.lo));else perr("High must be above low");};
+const p2=mk("div","p2"),l1=mk("label",null,`Low, ${u}`),l2=mk("label",null,`High, ${u}`);l1.append(numIn(n,"lo",{after:sk,rebuild:1}));l2.append(numIn(n,"hi",{after:sk,rebuild:1}));p2.append(l1,l2);r.append(p2);
+prow(r,`K (% per ${u})`,numIn(n,"K"),"100 ÷ span: set by the range");prow(r,"τ (s)",numIn(n,"tau",{min:0}),"Sensor lag: a thermowell is slow, a pressure cell fast");
+prow(r,"θ (s)",numIn(n,"th",{min:0}),"Sample transport or analysis time");r.append(mk("p","fx",`PV % = K·x, K = 100 / (high − low)`));}
+function panelFce(C,n){if(n.type==="custom")return customNote(C,n);const f=FCE[n.ftype]||FCE.valve;
+sub(C,"Type",Object.entries(FCE).map(([k,v])=>[k,v.n]),n.ftype||"valve",v=>{push();n.ftype=v;n.tau=FCE[v].tau;recomputeFce(n);GEN++;propsFor=undefined;simReset();render();},f.d);
+const r=C.tab("Setup");
+if(f.char){prow(r,"Characteristic",selIn([["linear","Linear"],["eqp","Equal percentage"],["qo","Quick opening"]],n.char||"linear",v=>{push();n.char=v;recomputeFce(n);propsFor=undefined;render();}),"How flow follows stroke");
+prow(r,"On air failure",selIn([["fc","Fails closed"],["fo","Fails open"]],n.fail||"fc",v=>{push();n.fail=v;recomputeFce(n);propsFor=undefined;render();
+if(v==="fo")flash("A fail-open valve closes as its signal rises, so its gain is negative. Click the controller's Σ to make it direct acting and keep negative feedback.");}),"Fails closed = air to open; fails open = air to close");
+prow(r,"Working at (% open)",numIn(n,"op",{min:0,after:()=>recomputeFce(n),rebuild:1}),"A non-linear characteristic has a different gain at each opening");}
+prow(r,`K (${f.u} per %)`,numIn(n,"K"),f.char?"Set by the characteristic at the working point; type to override":"Output change per % of CO");
+prow(r,"τ (s)",numIn(n,"tau",{min:0}),f.tl);prow(r,"θ (s)",numIn(n,"th",{min:0}),"Dead band or positioner delay");r.append(mk("p","note",`Stroke limits 0–100 %: working at ${num(+n.op||50)} %, it can open ${num(100-(+n.op||50))} % more or close ${num(+n.op||50)} %.`));
+r.append(mk("p","fx",f.char?CHARFX[n.char||"linear"]:"y = K·u, lagged by τ"));}
+function panelVar(C,n){const src=n.src!=null?get(n.src):null;
+sub(C,"Kind",Object.entries(VKL),n.vk||"plain",v=>{push();n.vk=v;if(v==="sp"||v==="dist"){n.role="source";if(v==="dist"&&!(n.at>0))n.at=40;}else if(n.role==="source")n.role=null;GEN++;propsFor=undefined;render();},VKD[n.vk||"plain"]);
+const t=C.tab("Value");if(src)t.append(mk("p","note",`From ${tagOf(src)}, a ${OBJ[objOf(src)].toLowerCase()}.`));
+if(n.role==="source"){prow(t,"Step to",numIn(n,"val"),n.vk==="sp"?"In % of the PV span":"Added at the input it feeds");prow(t,"At t (s)",numIn(n,"at",{min:0}),"When the step happens in a run");}
+else if(!src)t.append(mk("p","note",VKD[n.vk||"plain"]));}
+function panelMath(C,n){const t=n.type;
+if(t==="port"){C.tab("Input").append(mk("p","note",n.part==="PV"?"The PV input: the measurement arrives here from the transmitter.":"The SP input: the setpoint arrives here."));}
+else{if(n.sub==null)sub(C,"Operation",MATHOPTS,t,v=>{push();n.type=v;if(DISC.has(v)&&!(n.T>0)){const o=S.nodes.find(m=>m!==n&&m.grp!=null&&m.grp===n.grp&&DISC.has(m.type));n.T=o?o.T:1;}GEN++;propsFor=undefined;render();},DESC[t]);
+const s=C.tab("Values"),lab={K:t==="int"?"K (per s)":t==="der"?"K (s)":"K",tau:t==="der"?"Filter τ (s)":"τ (s)",th:"θ (s)",T:"Sample T (s)"};
+(FIELDS[t]||[]).forEach(f=>prow(s,lab[f],numIn(n,f,f==="T"?{pos:1}:f==="K"?{}:{min:0})));if(FX[t])s.append(mk("p","fx",FX[t]));}
+const g=grpOf(n);if(g&&baseOf(g.stash)==="pid")prow(C.tab("Controller"),"Action",selIn(ACTS,grpAct(g.id),v=>{if(v!==grpAct(g.id))setAction(n);}),"Flips the sign of both inputs at the comparator",true);}
+function shareT(n){if(!DISC.has(n.type)||n.grp==null)return;const g=get(n.grp);if(!g||!g.stash||baseOf(g.stash)!=="pid")return;let c=0;
+S.nodes.forEach(m=>{if(m.grp===n.grp&&m!==n&&DISC.has(m.type)&&m.T!==n.T){m.T=n.T;c++;}});if(c)flash(`Every sampler and z-block in ${g.stash.name||"the PID"} runs on one clock, so all ${c+1} now use T = ${num(n.T)} s.`);}
+function primaryE(n){if(n.sub!=null){collapseAtom(n.sub);return;}if(atomSpec(n)){expandAtom(n);return;}if(n.grp!=null){collapse(n.grp);return;}
+const ob=objOf(n);if(n.role!=="source"&&["ctl","proc","tx","fce"].includes(ob)){expand(n);return;}
+if(ob==="var"){flash("A variable is a signal between objects: there is nothing inside to open.");return;}
+if(ATOM.includes(n.type))flash(`${label(n)} is a single operation, ${FX[n.type]}, so it has nothing further to open.`);}
+/* dropping a type onto an existing object turns it into that type, carrying over whatever still means something */
+const LETTER={ctl:"IC",tx:"T",fce:"V"},QOF={Temperature:"temperature",Pressure:"pressure",Flow:"flow",Level:"level",Composition:"composition"};
+function morphObj(n,o){const from=objOf(n),oo=o==="sp"?"var":o;if(from===oo&&!(o==="sp"&&n.vk!=="sp"))return null;const old=JSON.parse(JSON.stringify(n)),kept=[];
+setObj(n,o);if(old.name&&!DEFN.includes(old.name)&&oo!=="var"){n.name=old.name;kept.push("name");}
+const m=(old.tag||"").match(/^([A-Z])[A-Z]*-(\d+)$/);if(m&&LETTER[oo]){n.tag=`${m[1]}${LETTER[oo]}-${m[2]}`;kept.push("loop number");}
+if(old.notes){n.notes=old.notes;kept.push("notes");}if(old.role==="terminus"&&oo!=="var"){n.role="terminus";kept.push("PV mark");}
+const model=x=>["proc","tx","fce"].includes(x);
+if(model(from)&&model(oo)&&old.type!=="custom"){n.K=old.K;n.tau=old.type==="integ"&&oo!=="proc"?0:old.tau;n.th=old.th;if(oo==="proc"&&old.type!=="integ")n.tau2=0;kept.push("K, τ, θ");
+if(oo==="tx"&&n.K>0){n.hi=num(n.lo+100/n.K);kept.push("range from K");}if(oo==="fce"&&n.K<0){n.fail="fo";}}
+if(from==="tx"&&oo==="proc"){n.qty=QOF[(SENS[old.sensor]||SENS.rtd).q]||"temperature";kept.push("what it measures");}
+if(from==="proc"&&oo==="tx"){const q=(QTY[old.qty]||QTY.temperature).n,k=Object.keys(SENS).find(k=>SENS[k].q===q);if(k){const K=n.K,tau=n.tau,th=n.th;setSensor(n,k);n.K=K;n.tau=tau;n.th=th;if(K>0)n.hi=num(n.lo+100/K);kept.push(`a ${SENS[k].n} sensor`);}}
+if(from==="ctl"&&model(oo)&&old.type==="pid"){n.K=old.Kp;kept.push("gain");}if(model(from)&&oo==="ctl"&&old.K){n.Kp=old.K;kept.push("gain as Kc");}
+if(from==="var"&&oo==="var"&&old.role==="source"){n.val=old.val;n.at=old.at;kept.push("step");}
+if(oo==="var"&&from!=="var"){n.vk=o==="sp"?"sp":OUTVK[from]||"plain";if(n.vk!=="sp"&&n.vk!=="plain")n.src=null;}
+return kept;}
+
+/* bump test: two-point (28.3% / 63.2%) first-order-plus-dead-time fit, refined by least squares */
+function parseData(txt){return txt.split(/\n/).map(l=>l.trim().split(/[\s,;]+/).map(Number)).filter(a=>a.length>=2&&isFinite(a[0])&&isFinite(a[1])).map(a=>[a[0],a[1]]).sort((a,b)=>a[0]-b[0]);}
+const mean=a=>a.reduce((s,p)=>s+p[1],0)/a.length;
+function lin(pts){const n=pts.length;if(n<2)return null;let sx=0,sy=0,sxx=0,sxy=0;pts.forEach(([x,y])=>{sx+=x;sy+=y;sxx+=x*x;sxy+=x*y;});const den=n*sxx-sx*sx;if(!den)return null;const m=(n*sxy-sx*sy)/den;return{m,b:(sy-m*sx)/n};}
+function refine(v,st,sse,ok){let best=sse(v);for(let it=0;it<80;it++){let imp=false;for(let j=0;j<v.length;j++)for(const s of[1,-1]){const w=v.slice();w[j]+=s*st[j];if(!ok(w))continue;const e=sse(w);if(e<best){best=e;v=w;imp=true;}}if(!imp)st=st.map(x=>x/2);}return{v,best};}
+function fitSelf(d,t0,du){const s=d.map((p,i)=>[p[0],(d[Math.max(0,i-1)][1]+p[1]+d[Math.min(d.length-1,i+1)][1])/3]);
+const pre=s.filter(p=>p[0]<=t0),pv0=pre.length?mean(pre):s[0][1],tail=s.slice(Math.floor(s.length*.85)),D=mean(tail)-pv0;
+if(Math.abs(D)<1e-9)return{err:"The PV didn't move: check the data and the step."};
+const cross=f=>{for(let i=1;i<s.length;i++){if(s[i][0]<t0)continue;const a=(s[i-1][1]-pv0)/D,b=(s[i][1]-pv0)/D;if(b>=f){return Math.max(t0,b===a?s[i][0]:s[i-1][0]+(f-a)/(b-a)*(s[i][0]-s[i-1][0]));}}return null;};
+const t28=cross(.283),t63=cross(.632);if(t28==null||t63==null)return{err:"The response never reached 63% of its final change: record for longer."};
+const tau0=Math.max(1e-3,1.5*(t63-t28)),th0=Math.max(0,t63-tau0-t0),K0=D/du;
+const model=(t,[K,tau,th])=>t<=t0+th?pv0:pv0+K*du*(1-Math.exp(-(t-t0-th)/tau));
+const r=refine([K0,tau0,th0],[Math.abs(K0)*.2,tau0*.3,Math.max(tau0*.1,.2)],v=>d.reduce((a,p)=>a+(p[1]-model(p[0],v))**2,0),v=>v[1]>0&&v[2]>=0);
+const[K,tau,th]=r.v;return{type:"block",K,tau,th,pv0,t28,t63,rms:Math.sqrt(r.best/d.length)/Math.abs(D),model:t=>model(t,r.v)};}
+function fitInteg(d,t0,du){const pre=d.filter(p=>p[0]<=t0),pv0=pre.length?mean(pre):d[0][1],l0=pre.length>=4?lin(pre):null,drift=l0?l0.m:0;
+const post=d.filter(p=>p[0]>t0);if(post.length<4)return{err:"Too few points after the step."};
+const L=lin(post.slice(Math.floor(post.length*.5)));if(!L||Math.abs(L.m-drift)<1e-12)return{err:"No ramp after the step: is this really integrating?"};
+const K0=(L.m-drift)/du,th0=Math.max(0,(pv0-L.b)/L.m-t0);
+const model=(t,[K,th])=>t<=t0+th?pv0:pv0+K*du*(t-t0-th);
+const r=refine([K0,th0],[Math.abs(K0)*.2,Math.max(th0*.2,.3)],v=>d.reduce((a,p)=>a+(p[1]-model(p[0],v))**2,0),v=>v[1]>=0);
+const ys=d.map(p=>p[1]),rng=(Math.max(...ys)-Math.min(...ys))||1;const[K,th]=r.v;return{type:"integ",K,tau:0,th,pv0,rms:Math.sqrt(r.best/d.length)/rng,model:t=>model(t,r.v)};}
+function tunings(f,lam){const o=[];if(f.type==="block"){const{K,tau,th}=f;
+o.push({n:"Lambda (IMC) PI",Kc:tau/(K*(lam+th)),Ti:tau,Td:0,note:"No overshoot on setpoint. Bigger λ is slower and more robust."});
+if(th>0){o.push({n:"Ziegler–Nichols PI",Kc:.9*tau/(K*th),Ti:3.33*th,Td:0,note:"Reaction-curve rule: fast, quarter-amplitude decay, usually too aggressive for a plant."});
+o.push({n:"Ziegler–Nichols PID",Kc:1.2*tau/(K*th),Ti:2*th,Td:.5*th,note:"Reaction-curve rule with derivative."});}}
+else{const{K,th}=f;o.push({n:"Lambda PI (integrating)",Kc:(2*lam+th)/(K*(lam+th)**2),Ti:2*lam+th,Td:0,note:"Arrests a load change in about λ."});
+o.push({n:"SIMC PI (integrating)",Kc:1/(K*(lam+th)),Ti:4*(lam+th),Td:0,note:"Skogestad's rule, with τc = λ."});}return o;}
+function mkBtn(t,fn,title){const b=document.createElement("button");b.textContent=t;b.onclick=fn;if(title)b.title=title;return b;}
+function note(t,cls){const p=document.createElement("p");p.className=cls||"note";p.textContent=t;return p;}
+function bMsg(t){const o=$("bOut");o.textContent="";o.append(note(t,"warnc"));}
+function plot(d,t0,model){const W=320,H=130,s=document.createElementNS(NS,"svg");s.setAttribute("viewBox",`0 0 ${W} ${H}`);s.setAttribute("class","bplot");s.setAttribute("aria-label","Bump test trend");
+const ta=d[0][0],tb=d[d.length-1][0],ys=d.map(p=>p[1]).concat(model?d.map(p=>model(p[0])):[]);let lo=Math.min(...ys),hi=Math.max(...ys);const sp=(hi-lo)||1;lo-=sp*.08;hi+=sp*.08;
+const X=t=>8+(t-ta)/((tb-ta)||1)*(W-16),Yv=v=>H-8-(v-lo)/(hi-lo)*(H-16);
+el("rect",{x:.5,y:.5,width:W-1,height:H-1,rx:6,class:"spk-bg"},s);if(isFinite(t0))el("line",{x1:X(t0),x2:X(t0),y1:4,y2:H-4,class:"spk-sp"},s);
+d.forEach(p=>el("circle",{cx:X(p[0]).toFixed(1),cy:Yv(p[1]).toFixed(1),r:1.7,class:"bdot"},s));
+if(model){const pts=[];for(let i=0;i<=160;i++){const t=ta+(tb-ta)*i/160;pts.push(`${X(t).toFixed(1)},${Yv(model(t)).toFixed(1)}`);}el("polyline",{points:pts.join(" "),class:"spk"},s);}return s;}
+function readBump(){return{d:parseData($("bData").value),t0:+$("bT0").value,du:+$("bTo").value-+$("bFrom").value};}
+function fitNow(){const{d,t0,du}=readBump();if(d.length<6){bMsg("Paste at least six lines of time, PV.");return;}if(!du){bMsg("The CO step is zero: set its from and to values.");return;}if(!isFinite(t0)){bMsg("Enter the time of the step.");return;}
+const f=$("bType").value==="integ"?fitInteg(d,t0,du):fitSelf(d,t0,du);if(f.err){bMsg(f.err);return;}
+Object.assign(f,{d,t0,du});const span=d[d.length-1][0]-d[0][0];f.lam=num(f.type==="block"?Math.max(f.tau,3*f.th)||span/5:(f.th>0?3*f.th:span/5));FIT=f;renderFit();}
+function renderFit(){const f=FIT,o=$("bOut");o.textContent="";
+const h=document.createElement("div");h.className="fitres";h.textContent=f.type==="integ"?`Integrating: K ${num(f.K)} per s per unit CO · θ ${num(f.th)} s`:`K ${num(f.K)} · τ ${num(f.tau)} s · θ ${num(f.th)} s`;o.append(h,plot(f.d,f.t0,f.model));
+let q=`Fit error ${(f.rms*100).toFixed(1)}% of the PV change${f.rms>.08?": a poor fit. The process may not be first order, or the trend is noisy or disturbed.":"."}`;
+if(f.type==="block"&&f.tau>0){const r=f.th/f.tau;q+=` θ/τ = ${num(r)}${r>1?": dead-time dominant, keep the gain low.":r<.1?": lag dominant, easy to control.":"."}`;}
+if(f.K<0)q+=" The process gain is negative: the controller needs the opposite action, or a negative gain.";o.append(note(q));
+o.append(mkBtn("Put this model in the selected block",()=>{const n=sel!=null?get(sel):null;if(!n||objOf(n)!=="proc"||n.type==="custom"){flash("Select a process on the map first.");return;}if(n.grp!=null){flash("Fold the nodes back first.");return;}push();n.type=f.type;n.tau2=0;n.K=num(f.K);n.tau=f.type==="integ"?0:num(f.tau);n.th=num(f.th);propsFor=undefined;render();flash(`${n.name||"Block"} now holds the fitted model.`);}));
+const lr=document.createElement("label");lr.append(f.type==="integ"?"λ, arrest time (s) ":"λ, closed-loop time constant (s) ");const li=document.createElement("input");li.type="number";li.step="any";li.value=f.lam;li.onchange=()=>{const v=+li.value;if(v>0){f.lam=v;renderFit();}};lr.append(li);o.append(lr);
+const tb=document.createElement("table");tb.className="tune";tb.innerHTML="<tr><th>Rule (ideal form)</th><th>Kc</th><th>Ti s</th><th>Td s</th><th>PB %</th><th></th></tr>";
+tunings(f,f.lam).forEach(t=>{const tr=document.createElement("tr");tr.title=t.note;const td=v=>{const c=document.createElement("td");c.textContent=v;tr.append(c);};
+td(t.n);td(num(t.Kc));td(num(t.Ti));td(t.Td?num(t.Td):"—");td(num(100/t.Kc));const c=document.createElement("td");
+c.append(mkBtn("Apply",()=>{const n=sel!=null?get(sel):null;if(!n||n.type!=="pid"){flash("Select a PID block on the map first.");return;}push();if(!applyCoef(n,{P:t.Kc,I:t.Ti>0?t.Kc/t.Ti:0,D:t.Kc*t.Td},n.form)){hist.pop();flash("That can't be written in series form: Ti is less than 4 × Td.");return;}propsFor=undefined;render();flash(`${t.n} applied to ${n.name||"the PID"} in its ${n.form} form.`);},`Write into the selected PID: ${t.note}`));tr.append(c);tb.append(tr);});
+o.append(tb,note("Select a PID on the map, then Apply. Hover a rule for what it's good for."));
+if(TRUE)o.append(mkBtn("Reveal the hidden process",()=>{o.append(note(TRUE.integ?`Hidden: integrating, K ${TRUE.K} per s, θ ${TRUE.th} s.`:`Hidden: K ${TRUE.K}, τ ${TRUE.tau} s, θ ${TRUE.th} s.`));}));}
+function practice(){const integ=Math.random()<.3,t0=10,du=5,pv0=50,th=Math.round(1+Math.random()*12);let K,tau,span;
+if(integ){K=+(.01+Math.random()*.05).toFixed(3);tau=0;span=t0+th+90;}else{K=+(.4+Math.random()*2.6).toFixed(2);tau=Math.round(4+Math.random()*50);span=t0+th+5*tau;}
+const n=90,amp=integ?K*du*(span-t0-th):K*du,nz=Math.abs(amp)*.012,g=()=>(Math.random()+Math.random()+Math.random()-1.5)*2*nz,lines=[];
+for(let i=0;i<n;i++){const t=span*i/(n-1),y=t<=t0+th?pv0:integ?pv0+K*du*(t-t0-th):pv0+K*du*(1-Math.exp(-(t-t0-th)/tau));lines.push(`${t.toFixed(1)}, ${(y+g()).toFixed(2)}`);}
+TRUE={integ,K,tau,th};FIT=null;$("bType").value=integ?"integ":"block";$("bFrom").value=40;$("bTo").value=45;$("bT0").value=t0;$("bData").value=lines.join("\n");
+const o=$("bOut");o.textContent="";o.append(plot(parseData($("bData").value),t0,null),note("A hidden process was stepped 40 → 45% at 10 s. Estimate K, τ and θ by eye: K is the PV change over 5, θ is the wait before it moves, τ is the time to 63% after that. Then press Fit model."));}
+$("bFit").onclick=fitNow;$("bPrac").onclick=practice;$("bType").onchange=()=>{if(FIT)fitNow();};$("bData").addEventListener("input",()=>{TRUE=null;});
+$("bRun").onclick=()=>{const ev=COEV[COEV.length-1],pv=S.nodes.find(n=>n.role==="terminus"),a=pv&&HIST.get(pv.id);
+if(!ev||!a||a.length<10){bMsg("Run the loop with the PID in Manual, change its Output CO, let the PV settle, then press From last run.");return;}
+const end=a[a.length-1][0],pts=a.filter(p=>p[0]>=ev.t-Math.max(2,(end-ev.t)*.15)),stp=Math.max(1,Math.ceil(pts.length/150));
+$("bData").value=pts.filter((p,i)=>i%stp===0).map(p=>`${p[0].toFixed(2)}, ${p[1].toFixed(4)}`).join("\n");$("bFrom").value=num(ev.from);$("bTo").value=num(ev.to);$("bT0").value=ev.t.toFixed(2);TRUE=null;
+const b=S.nodes.find(n=>(n.type==="integ"||n.type==="int")&&!n.part);$("bType").value=b?"integ":"block";fitNow();};
+
+function setTab(t){tab=t;[["loops","tLoops"],["bump","tBump"],["guide","tGuide"]].forEach(([k,id])=>{$(id).hidden=tab!==k;document.querySelector(`[data-tab=${k}]`).setAttribute("aria-pressed",tab===k);});$("side").classList.toggle("min",!tab);show("sideMin",!!tab);}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>setTab(tab===b.dataset.tab?null:b.dataset.tab));
+$("sideMin").onclick=()=>setTab(null);
+
+function render(){drawMap();
+document.querySelectorAll("[data-preset]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.preset===S.p));
+document.querySelectorAll("[data-mode]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.mode===mode));
+$("run").setAttribute("aria-pressed",run);$("run").textContent=run?"Stop":"Run";
+const sn=sel!=null?get(sel):null;$("rSource").setAttribute("aria-pressed",!!(sn&&sn.role==="source"));$("rTerm").setAttribute("aria-pressed",!!(sn&&sn.role==="terminus"));
+document.body.classList.toggle("linking",mode==="link");
+if(pinLoop>=LOOPS.length)pinLoop=-1;loopsPanel();fillProps(false);setHint();save();}
+function setHint(){const t=hintText();hint.textContent=t;hint.classList.toggle("warn",run&&unstable&&!hintOver&&!drag);}
+function flash(t){hintOver=t;clearTimeout(hintTimer);hint.textContent=t;hint.classList.remove("warn");hintTimer=setTimeout(()=>{hintOver=null;setHint();},3600);}
+function hintText(){if(hintOver)return hintOver;
+if(drag){if(drag.src==="node"&&drag.moved&&drag.part)return!drag.regrow?(drag.trash?"Let go to remove this node; its lines join up.":"Moving. Hold Space to copy it onto a + instead, or drop it on the bin to remove it."):hl?(prevSk!=null?"The dashed lines show where the copy goes. Let go to make it, or keep holding and move to another +.":"Hold over the + for a second to preview where the copy goes."):"Copying: drop it on a + inside the block. Let go of Space to move it instead.";if(drag.src==="node"&&drag.moved)return drag.regrow?(prevSk!=null?"The dashed lines show where the copy goes. Let go to make it, or keep holding and move to another +.":hl?"Hold over the + for a second to preview where the copy goes.":"Copying: drop it on a + on a line. Let go of Space to move it instead."):"Moving. Hold Space to copy it into a line instead.";if(drag.src==="rider")return"Pull outside the ring and let go to add a rider over the whole shape.";if(drag.src==="pool")return"Drop on empty space to place it, on a + to grow it there, or on a block to turn that block into this, keeping what carries over.";if(drag.src==="pal")return prevSk!=null?"The dashed lines show where it goes. Let go to place it, or keep holding and move to another +.":"Hold over a + for a second to preview where it goes, or drop into space inside the block. Outside the block it is dropped.";if(drag.src==="link")return"Let go on another block to connect them.";}
+if(run&&unstable)return"The loop is running away: a value passed one million and was clamped. Lower the gain, add lag, or flip a sign.";
+if(run&&!S.nodes.some(n=>n.role==="source"))return"Nothing drives the loop. Select a block and press S, or click Input, to make it a setpoint or disturbance.";
+if(mode==="link")return linkFrom!=null?"Now click the block the signal goes into.":"Drag from one block to another, or click one then the other, to send a signal. Click a signal line to flip its sign. Draw the same line again to remove it.";
+const sn=sel!=null?get(sel):null;if(sn&&(sn.grp!=null||sn.sub!=null))return"Hover inside the block for its node types: drag one onto a + to splice it into a line, or into space. Double-click a node to type its value. E folds the block; on a node with a formula (1 − z⁻¹, accumulator, lag, filtered D) E opens it, and Shift+E folds. Click inside the outline to select the block.";
+if(sn){const ob=objOf(sn);if(ob==="ctl")return"Press E to open the controller into nodes. Click its Σ to switch reverse and direct action. Add output variable names its CO.";
+if(ob==="proc"||ob==="tx"||ob==="fce")return"Pick its type in the panel, then press E to see the maths inside as nodes.";if(ob==="var")return"A signal between objects. Delete removes it and joins the line back up.";}
+return"Add objects from the bar below: click one, or drag it onto the map, a + or a block. Draw lines wires them. R runs the loop.";}
+
+function at(e,self){const x=document.elementFromPoint(e.clientX,e.clientY),g=x&&x.closest&&x.closest("[data-node],[data-sock],[data-cmp]");
+if(g&&g.dataset.cmp!==undefined&&+g.dataset.cmp!==self)return{t:"node",id:+g.dataset.cmp};
+if(g&&g.dataset.sock!==undefined)return{t:"sock",i:+g.dataset.sock};
+if(g&&g.dataset.node!==undefined&&+g.dataset.node!==self)return{t:"node",id:+g.dataset.node};
+if(!inStage(e))return null;const p=wp(e);let best=null,bd=34*V.s;SK.forEach((s,i)=>{const d=Math.hypot(s.x-p.x,s.y-p.y);if(d<bd){bd=d;best={t:"sock",i};}});return best;}
+function showGhost(t,e){ghost.textContent=t;ghost.style.display="block";moveGhost(e);}
+function moveGhost(e){ghost.style.left=e.clientX+"px";ghost.style.top=e.clientY+"px";}
+const onPanel=e=>e.target.closest&&e.target.closest(".panel,#props");
+
+function openEdit(n,field){if(editing!=null)closeEdit(true);const m=svg.getScreenCTM();editing=n.id;editField=field||null;edit.hidden=false;edit.style.left=(n.x*m.a+m.e)+"px";edit.style.top=(n.y*m.d+m.f)+"px";
+edit.value=field?String(n[field]):n.name;edit.setAttribute("aria-label",field?`${FLD[field]} of ${label(n)}`:"Block name");edit.inputMode=field?"decimal":"text";edit.focus();edit.select();}
+function closeEdit(commit){if(editing==null)return;const n=get(editing),f=editField;editing=null;editField=null;edit.hidden=true;
+if(commit&&n){if(f){const v=parseFloat(edit.value),bad=!isFinite(v)||(f!=="K"&&v<0)||(f==="T"&&v<=0);if(bad)flash(f==="T"?"Sample time must be a number above 0.":f==="K"?"Enter a number.":"Enter a number of 0 or more.");else if(v!==n[f]){push();n[f]=v;if(f==="T")shareT(n);}}
+else{const v=edit.value.trim();if(v!==n.name){push();n.name=v;if(v&&!n.part&&!S.names.includes(v))S.names.push(v);}}}propsFor=undefined;render();}
+edit.addEventListener("keydown",e=>{if(e.key==="Enter")closeEdit(true);else if(e.key==="Escape")closeEdit(false);e.stopPropagation();});
+edit.addEventListener("blur",()=>closeEdit(true));
+function toggleLink(a,b){let w=$("lw").value;const sig=w==="pos"||w==="neg";
+if(sig&&CMPP.has(b)){const A0=get(a),v=A0&&(A0.type==="var"?A0.vk:objOf(A0));w=v==="tx"||v==="pv"?"neg":"pos";}
+const ex=S.edges.findIndex(x=>x.k==="link"&&(sig?(isSig(x)&&x.a===a&&x.b===b):(!isSig(x)&&((x.a===a&&x.b===b)||(x.a===b&&x.b===a)))));
+push();if(ex>=0)S.edges.splice(ex,1);else{const A=get(a),B=get(b),g=A&&B&&A.grp!=null&&A.grp===B.grp?A.grp:null;S.edges.push(g!=null&&sig?{a,b,k:"link",w,inner:g,user:1}:{a,b,k:"link",w});}}
+
+stage.addEventListener("pointerdown",e=>{if(e.button>1||onPanel(e))return;{const a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur();}if(editing!=null){closeEdit(true);}
+const g=e.target.closest("[data-node]"),sk=e.target.closest(".sock"),eg=e.target.closest("[data-edge]");const p=wp(e);
+const pl=e.target.closest("[data-pal]");if(pl&&e.button===0){e.preventDefault();drag={src:"pal",type:pl.dataset.pal,gid:+pl.dataset.pg,x0:e.clientX,y0:e.clientY,moved:true};showGhost(PALS[pl.dataset.pal],e);drawMap();return;}
+const ob=e.target.closest("[data-open],[data-fold]");if(ob&&e.button===0){e.preventDefault();if(ob.dataset.open!=null){const n=get(+ob.dataset.open);if(n)expand(n);}else collapse(+ob.dataset.fold);return;}
+const cm=e.target.closest("[data-cmp]");if(cm&&e.button===0){e.preventDefault();const n=get(+cm.dataset.cmp);if(!n)return;if(mode==="link"){drag={src:"link",id:n.id,x0:e.clientX,y0:e.clientY,p:null};return;}sel=n.id;setAction(n);return;}
+if(sk&&e.button===0){drag={src:"sock",i:+sk.dataset.sock,x0:e.clientX,y0:e.clientY};e.preventDefault();return;}
+if(mode==="link"&&e.button===0){
+if(g){e.preventDefault();drag={src:"link",id:+g.dataset.node,x0:e.clientX,y0:e.clientY,p:null};return;}
+if(eg){const ed=S.edges[+eg.dataset.edge];push();if(isSig(ed))ed.w=ed.w==="pos"?"neg":"pos";else S.edges.splice(+eg.dataset.edge,1);render();return;}
+linkFrom=null;}
+if(g&&e.button===0){const n=get(+g.dataset.node);drag={src:"node",id:n.id,x0:e.clientX,y0:e.clientY,ox:n.x,oy:n.y,dx:p.x-n.x,dy:p.y-n.y,moved:false,regrow:false,part:n.grp!=null&&n.id!==n.grp&&n.sub==null&&n.type!=="port"};e.preventDefault();return;}
+const R=ring();
+if(mode==="grow"&&e.button===0&&R&&inPoly(p,R)){drag={src:"rider",p:null,x0:e.clientX,y0:e.clientY};e.preventDefault();return;}
+drag={src:"pan",x0:e.clientX,y0:e.clientY,cx:V.cx,cy:V.cy,moved:false};e.preventDefault();});
+pool.addEventListener("pointerdown",e=>{if(editing!=null)closeEdit(true);const c=e.target.closest(".chip");if(!c)return;e.preventDefault();drag={src:"pool",obj:c.dataset.obj,moved:true,x0:e.clientX,y0:e.clientY};showGhost(c.textContent,e);});
+function onMove(e){if(!drag)return;lastMove=e;const dist=Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0);
+if(drag.src==="sock")return;
+if(drag.src==="pan"){V.cx=drag.cx-(e.clientX-drag.x0)*V.s;V.cy=drag.cy-(e.clientY-drag.y0)*V.s;if(dist>3)drag.moved=true;vb();return;}
+if(drag.src==="pool"||drag.src==="pal"){moveGhost(e);const h=at(e,-1);if(JSON.stringify(h)!==JSON.stringify(hl)){hl=h;if(drag.src==="pal")armPrev(h,PALS[drag.type]===TNAME[drag.type]?TNAME[drag.type]:PALS[drag.type]+" "+TNAME[drag.type],"new, ");else clearPrev();drawMap();}return;}
+if(drag.src==="rider"){if(!drag.p&&dist<5)return;drag.p=wp(e);drawMap();setHint();return;}
+if(drag.src==="link"){if(!drag.p&&dist<5)return;drag.p=wp(e);const h=at(e,drag.id);hl=h&&h.t==="node"?h:null;drawMap();setHint();return;}
+if(drag.src==="node"){if(!drag.moved){if(dist<5)return;drag.moved=true;push();}
+const rg=e.altKey||e.shiftKey||space,n=get(drag.id);drag.regrow=rg;
+/* a node inside a block: a plain drag just moves it (or bins it); with Space held it is copied onto a + instead */
+if(drag.part){const T=$("trash"),home=()=>{n.x=drag.ox;n.y=drag.oy;n.ox=n.x-get(n.grp).x;n.oy=n.y-get(n.grp).y;},nm=label(n)||TNAME[n.type];
+if(rg){T.hidden=true;drag.trash=false;home();showGhost("copy "+nm,e);const h=at(e,drag.id),sk=h&&h.t==="sock"&&SK[h.i]&&SK[h.i].gid===n.grp?h:null;
+if(JSON.stringify(sk)!==JSON.stringify(hl)){hl=sk;armPrev(sk,nm,"copy, ");}drawMap();setHint();return;}
+if(prevSk!=null||hl)clearPrev();T.hidden=false;const r=T.getBoundingClientRect(),ot=e.clientX>r.left-14&&e.clientX<r.right+14&&e.clientY>r.top-14&&e.clientY<r.bottom+14;T.classList.toggle("on",ot);drag.trash=ot;
+if(ot){home();showGhost("remove "+nm,e);hl=null;drawMap();setHint();return;}}
+if(rg){n.x=drag.ox;n.y=drag.oy;const nm=label(n)||OBJ[objOf(n)];showGhost("copy "+nm,e);const h=at(e,drag.id),sk=h&&h.t==="sock"&&SK[h.i]&&SK[h.i].outer?h:null;if(JSON.stringify(sk)!==JSON.stringify(hl)){hl=sk;armPrev(sk,nm,"copy, ");}drawMap();setHint();return;}
+if(prevSk!=null||(hl&&hl.t==="sock"))clearPrev();
+else{ghost.style.display="none";hl=null;const p=wp(e);n.x=p.x-drag.dx;n.y=p.y-drag.dy;if(n.kind==="part"){const g=get(n.grp);if(g){n.ox=n.x-g.x;n.oy=n.y-g.y;}}}
+drawMap();setHint();}}
+window.addEventListener("pointermove",onMove);
+stage.addEventListener("pointermove",e=>{if(drag)return;let g=null;if(!onPanel(e)){const p=wp(e),b=GBOX.find(b=>p.x>b.x0&&p.x<b.x1&&p.y>b.y0&&p.y<b.y1);g=b?b.gid:null;}if(g!==hoverG){hoverG=g;drawMap();}});
+stage.addEventListener("pointerleave",()=>{if(hoverG!=null&&!drag){hoverG=null;drawMap();}});
+function endDrag(e,cancel){const d=drag;if(!d)return;drag=null;clearTimeout(prevT);prevSk=null;hovSk=null;ghost.style.display="none";const h=hl;hl=null;$("trash").hidden=true;$("trash").classList.remove("on");clearTimeout(d.pt);
+if(cancel){if(d.src==="node"&&d.moved){const n=get(d.id);n.x=d.ox;n.y=d.oy;hist.pop();}render();return;}
+if(d.src==="sock"){if(Math.hypot(e.clientX-d.x0,e.clientY-d.y0)<8&&SK[d.i]){push();const n=grow(SK[d.i],"");sel=n.id;}render();return;}
+if(d.src==="pan"){if(!d.moved){const p=wp(e),gb=GBOX.find(b=>p.x>b.x0&&p.x<b.x1&&p.y>b.y0&&p.y<b.y1);sel=gb?gb.gid:null;linkFrom=null;}render();return;}
+if(d.src==="pal"){const p=wp(e),b=GBOX.find(b=>b.gid===d.gid),back=document.elementFromPoint(e.clientX,e.clientY);if(Math.hypot(e.clientX-d.x0,e.clientY-d.y0)<12||(back&&back.closest&&back.closest("[data-pal]"))||(b&&p.y<b.y0+46&&p.x>b.x0&&p.x<b.x1)){render();return;}if(!b||!inStage(e)||onPanel(e)||!(p.x>b.x0&&p.x<b.x1&&p.y>b.y0&&p.y<b.y1)){flash("Dropped outside the block, so nothing was added.");render();return;}
+push();const sk=h&&h.t==="sock"&&SK[h.i]&&(SK[h.i].t==="ins"||SK[h.i].t==="par")&&SK[h.i].gid===d.gid?SK[h.i]:null,E=get(d.gid);let n;
+if(sk)n=growInner(sk,"");else{n=blk({id:S.k++,kind:"part",part:"x",grp:d.gid,type:"gain",K:1,x:p.x,y:p.y,ox:p.x-E.x,oy:p.y-E.y,name:"",d:9});S.nodes.push(n);}
+if(n){n.type=d.type;if(DISC.has(d.type)){const o=S.nodes.find(m=>m!==n&&m.grp===d.gid&&DISC.has(m.type));n.T=o?o.T:(+E.stash.T>0?+E.stash.T:1);}
+if((d.type==="lag"||d.type==="der")&&!(n.tau>0))n.tau=d.type==="lag"?1:0;if(d.type==="dead"&&!(n.th>0))n.th=1;sel=n.id;}
+GEN++;propsFor=undefined;simReset();render();flash(sk?(sk.t==="ins"?`Spliced a ${TNAME[d.type]} into the line.`:`Grew a parallel branch through a ${TNAME[d.type]}${["gain","int","der"].includes(d.type)?" with K 0, so set its K to switch it on":""}.`):`Placed a ${TNAME[d.type]}. Wire it with Draw lines, or drop the next one on a + to splice it into a line.`);return;}
+if(d.src==="pool"){if(Math.hypot(e.clientX-d.x0,e.clientY-d.y0)<6){push();const n=newObj(d.obj);sel=n.id;propsFor=undefined;nudge(.6);render();flash(`Added a ${OBJ[objOf(n)].toLowerCase()}. Drag it into place, then wire it with Draw lines.`);return;}
+if(h){const m=h.t==="node"?get(h.id):null;if(m&&(m.grp!=null||m.sub!=null)){flash("Inside an opened block, add nodes with its + marks.");render();return;}push();
+if(h.t==="sock"){const n=grow(SK[h.i],"");if(n){if(n.kind!=="part")setObj(n,d.obj);sel=n.id;}}else{const was=label(m)||OBJ[objOf(m)],k=morphObj(m,d.obj);sel=m.id;flash(k==null?`That is already a ${OBJ[objOf(m)].toLowerCase()}.`:`${was} is now a ${OBJ[objOf(m)].toLowerCase()}${k.length?`, keeping its ${k.join(", ")}`:""}.`);}GEN++;propsFor=undefined;simReset();}
+else if(inStage(e)&&!onPanel(e)){push();const p=wp(e),gb=GBOX.find(b=>p.x>b.x0&&p.x<b.x1&&p.y>b.y0&&p.y<b.y1);let n;
+if(gb){const E=get(gb.gid);n=blk({id:S.k++,kind:"part",part:"x",grp:gb.gid,type:"gain",K:1,x:p.x,y:p.y,ox:p.x-E.x,oy:p.y-E.y,name:"",d:9});S.nodes.push(n);flash("Added a gain node inside. Change its operation in the panel, then wire it with Draw lines.");}
+else n=newObj(d.obj,p);sel=n.id;nudge(.5);}render();return;}
+
+if(d.src==="rider"){const R=ring();if(d.p&&R&&!inPoly(d.p,R)&&inStage(e)){push();const n=blk({id:S.k++,kind:"rider",x:d.p.x,y:d.p.y,name:"",d:0});S.nodes.push(n);sel=n.id;nudge(.8);}render();return;}
+if(d.src==="link"){if(d.p){if(h&&h.t==="node"){toggleLink(d.id,h.id);nudge(.4);}linkFrom=null;}else{if(linkFrom==null)linkFrom=d.id;else if(linkFrom===d.id)linkFrom=null;else{toggleLink(linkFrom,d.id);linkFrom=null;nudge(.4);}}render();return;}
+if(d.src==="node"){const n=get(d.id);
+if(!d.moved){const now=Date.now();if(lastDown.id===n.id&&now-lastDown.t<400){lastDown={id:-1,t:0};sel=n.id;render();openEdit(n,PRIM[n.type]);return;}lastDown={id:n.id,t:now};sel=n.id;render();return;}
+if(d.part&&!d.regrow&&d.trash){if(removeInner(n)){sel=null;propsFor=undefined;simReset();flash("Removed, and its lines joined up. Ctrl+Z brings it back.");}else hist.pop();render();return;}
+if(d.part&&d.regrow&&h&&h.t==="sock"&&SK[h.i]){const m=grow(SK[h.i],"");if(m){["type","K","tau","th","T","name","tau2"].forEach(k=>{if(n[k]!==undefined)m[k]=n[k];});sel=m.id;GEN++;simReset();flash(`Copied ${label(n)||TNAME[n.type]} there. The original stays where it was.`);}propsFor=undefined;render();return;}
+if(d.regrow){const k=h&&h.t==="sock"&&SK[h.i];if(k&&k.outer){const m=graftCopy(n,k);if(m){sel=m.id;GEN++;simReset();nudge(1);flash(`Copied ${label(n)||OBJ[objOf(n)]} into that line. The original stays where it was.`);}}else hist.pop();}
+else if(!inStage(e)){n.x=d.ox;n.y=d.oy;if(n.name&&!n.part)n.name="";else if(n.kind!=="main"&&!n.part){removeNode(n.id);sel=null;}else hist.pop();}
+else{const lm=isLoopMap()&&n.kind==="main";if(gravity&&n.kind!=="part"&&!lm)n.pin=true;if(lm)delete n.pin;nudge(lm?1:.5);}
+propsFor=undefined;render();}}
+window.addEventListener("pointerup",e=>endDrag(e,false));
+window.addEventListener("pointercancel",e=>endDrag(e,true));
+stage.addEventListener("wheel",e=>{if(onPanel(e))return;e.preventDefault();const r=stage.getBoundingClientRect(),p=wp(e);V.s=Math.min(5,Math.max(.25,V.s*Math.exp(e.deltaY*.0015)));V.cx=p.x-(e.clientX-r.left-r.width/2)*V.s;V.cy=p.y-(e.clientY-r.top-r.height/2)*V.s;vb();},{passive:false});
+
+function setRole(r){const n=sel!=null?get(sel):null;if(!n){flash(r==="source"?"Select a block first, then make it an input.":"Select a block first, then make it the PV.");return;}push();n.role=n.role===r?null:r;propsFor=undefined;render();}
+function toggleRun(){run=!run;if(run){simReset();kick();}render();}
+window.addEventListener("keydown",e=>{if(e.target.matches&&e.target.matches("input,textarea,select"))return;
+if(e.key===" "){e.preventDefault();if(!space){space=true;if(drag&&drag.src==="node"&&drag.moved&&lastMove)onMove(lastMove);}return;}
+const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
+if(mod&&k==="z"){e.preventDefault();e.shiftKey?redo():undo();return;}
+if(mod&&k==="y"){e.preventDefault();redo();return;}
+if(mod||e.altKey)return;
+if(e.key==="Escape"){linkFrom=null;sel=null;pinLoop=-1;render();return;}
+if(k==="s"){setRole("source");return;}
+if(k==="t"){setRole("terminus");return;}
+if(k==="r"){toggleRun();return;}
+if(k==="e"&&sel!=null){const n=get(sel);if(!n)return;if(e.shiftKey){if(n.grp!=null)collapse(n.grp);else if(n.sub!=null)collapseAtom(n.sub);}else primaryE(n);return;}
+if(sel!=null&&(e.key==="Delete"||e.key==="Backspace")){const n=get(sel);if(!n)return;e.preventDefault();
+if(n.grp!=null&&n.id!==n.grp&&n.sub==null){push();if(removeInner(n)){sel=null;propsFor=undefined;simReset();render();flash("Removed, and its lines joined up.");}else hist.pop();return;}
+if(n.type==="var"&&n.kind==="inline"){push();spliceOut(n);sel=null;propsFor=undefined;GEN++;render();return;}
+push();if(n.name)n.name="";else if(n.kind!=="main"){removeNode(n.id);sel=null;}else hist.pop();propsFor=undefined;render();return;}
+if(sel!=null&&e.key==="Enter"){const n=get(sel);if(n){e.preventDefault();openEdit(n,PRIM[n.type]);}}});
+window.addEventListener("keyup",e=>{if(e.key===" "&&!(e.target.matches&&e.target.matches("input,textarea,select")))e.preventDefault();if(e.key===" "){space=false;if(drag&&drag.src==="node"&&drag.moved&&lastMove)onMove(lastMove);}});
+window.addEventListener("blur",()=>{space=false;});
+
+document.querySelectorAll("[data-preset]").forEach(b=>b.onclick=()=>{push();linkFrom=null;sel=null;pinLoop=-1;load(b.dataset.preset);render();fit();render();});
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;linkFrom=null;render();});
+$("undo").onclick=undo;$("redo").onclick=redo;
+$("fit").onclick=()=>fit();
+$("clear").onclick=()=>{push();sel=null;linkFrom=null;pinLoop=-1;load(S.p);render();fit();render();};
+$("lw").onchange=()=>{mode="link";linkFrom=null;render();};
+$("grav").onchange=e=>{gravity=e.target.checked;if(gravity)nudge(1);else layoutLoop();render();};
+$("settle").onclick=()=>{S.nodes.forEach(n=>delete n.pin);S.nodes.forEach(n=>{if(n.stash)layoutGroup(n.id);});alpha=1;kick();render();};
+$("rSource").onclick=()=>setRole("source");$("rTerm").onclick=()=>setRole("terminus");
+$("run").onclick=toggleRun;
+
+const nm=n=>n?dname(n):"?";
+function describe(){const out=["Here's my process map."];
+S.nodes.forEach(n=>{if(n.part&&n.part!=="e")return;const b=n.stash||n;if(!b.name&&!S.edges.some(e=>isSig(e)&&(e.a===n.id||e.b===n.id)))return;
+let t=`${b.tag?b.tag+" ":""}${b.name||TNAME[b.type]}: ${b.role==="source"?"input":kindName(b)}, ${params(b,true)}`;if(b.type==="pid"&&b.form!=="ideal"){const d=toIdeal(coef(b));t+=` (ideal equivalent Kc ${num(d.Kc)}, Ti ${num(d.Ti)} s, Td ${num(d.Td)} s)`;}
+if(b.role==="terminus")t+=", the PV";if(n.stash){const ps=S.nodes.filter(m=>m.grp===n.id);t+=`, opened into ${ps.length} nodes: `+ps.map(m=>`${label(m)}${PRIM[m.type]?" "+FLD[PRIM[m.type]]+" "+num(m[PRIM[m.type]]):""}`).join(", ");}if(b.notes)t+=`. Note: ${b.notes.trim()}`;out.push(t+".");});
+sigEdges().filter(e=>e.inner==null&&!e.fromSum).forEach(e=>out.push(`Signal ${nm(get(e.a))} → ${nm(get(e.b))} (${e.w==="neg"?"−":"+"}).`));
+LOOPS.forEach(l=>out.push(`Loop ${l.label}: loop gain ${l.L==null?"integrating":num(l.L)}, ${l.open?"open":l.neg?"negative":"positive"} feedback, ${l.n} nodes, lag Στ ${num(l.tau)} s, dead time ${num(l.th)} s. ${verdict(l)}`));
+if(run||simT>0)S.nodes.filter(n=>n.role==="terminus").forEach(n=>out.push(`At t = ${simT.toFixed(1)} s, ${nm(n)} = ${fmt(Y.get(n.id)||0)}.`));
+return out.join(" ");}
+function surveyTable(){const rows=[["Tag","Name","Type","Settings","Ideal equivalent","Mode","Role","Notes"]];
+S.nodes.forEach(n=>{if(n.part&&n.part!=="e")return;const b=n.stash||n;if(!b.name&&!b.tag)return;let eq="";if(isCtl(b)){const d=toIdeal(coef(b));eq=`Kc ${num(d.Kc)}; Ti ${num(d.Ti)} s; Td ${num(d.Td)} s; PB ${d.Kc?num(100/d.Kc):"-"}%`;}
+rows.push([b.tag,b.name,b.role==="source"?"input":kindName(b),params(b,true),eq,isCtl(b)?(b.mode==="manual"?`manual, CO ${num(b.co)}`:"auto"):"",b.role==="terminus"?"PV":b.role==="source"?"input":"",b.notes]);});
+if(LOOPS.length){rows.push([]);rows.push(["Loop","Path","Loop gain","Feedback","Gain margin","Ring period s","",""]);
+LOOPS.forEach((l,i)=>rows.push([`L${i+1}`,l.label,l.L==null?"integrating":num(l.L),l.open?"open":l.neg?"negative":"positive",l.fr&&!l.fr.none?num(l.fr.gm):"",l.fr&&!l.fr.none?num(l.fr.Pu):"","",""]));}
+return rows.map(r=>r.map(c=>String(c??"").replace(/[\t\n]+/g," ")).join("\t")).join("\n");}
+function copyOut(t,btn,lab,head){const showBox=()=>{$("copyHead").textContent=head;$("copyText").value=t;$("copyBox").hidden=false;$("copyText").select();};
+try{navigator.clipboard.writeText(t).then(()=>{btn.textContent="Copied";setTimeout(()=>btn.textContent=lab,1600);},showBox);}catch(e){showBox();}}
+$("copy").onclick=()=>copyOut(describe(),$("copy"),"Copy map as text","Your process map as text");
+$("survey").onclick=()=>copyOut(surveyTable(),$("survey"),"Copy survey table","Your loop survey (tab-separated)");
+$("copyClose").onclick=()=>{$("copyBox").hidden=true;};
+
+const ro=new ResizeObserver(()=>vb());ro.observe(stage);
+if(!restore())load("loop");
+$("grav").checked=gravity;
+setTab(stage.clientWidth>=900?"loops":null);
+if(isLoopMap())S.nodes.forEach(n=>{if(n.kind==="main")delete n.pin;});render();fit();render();if(isLoopMap())makeRoom();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>render());
+}
+</script>
+</body>
+</html>

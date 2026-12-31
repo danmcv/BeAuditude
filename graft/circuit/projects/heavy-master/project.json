@@ -1,0 +1,2127 @@
+{
+ "format": "open-graft/1",
+ "name": "Harmonic Monster (Complex Violence Amplifier)",
+ "revision": "draft 11",
+ "edition": 4,
+ "purpose": "Strange Master is a simple, touch-sensitive treble booster (Rangemaster, post-punk revision). Heavy Master is the same circuit opened up: more nuanced control, more full-body abuse, leaning hardcore. The full Muff is the five-fader.",
+ "circuit": "circuit.txt",
+ "trims": [
+  {
+   "part": "R18",
+   "node": "B4",
+   "target": "q4_base",
+   "min": 1000,
+   "max": 2000000,
+   "switches": {
+    "body": "chest",
+    "sag": "mid",
+    "shelf": "round",
+    "howl": "off",
+    "fold": "off"
+   },
+   "knobs": {
+    "ESS": 0.5,
+    "ATT": 0.5,
+    "REST": 0.5,
+    "MOT": 0.5,
+    "SUB": 1,
+    "INF": 0
+   }
+  }
+ ],
+ "switches": {
+  "fold": {
+   "label": "FOLD",
+   "options": [
+    "off",
+    "on"
+   ],
+   "value": "off"
+  },
+  "sag": {
+   "label": "SPEED",
+   "options": [
+    "slow",
+    "mid",
+    "fast"
+   ],
+   "value": "mid"
+  },
+  "body": {
+   "label": "FLOW",
+   "options": [
+    "tight",
+    "chest",
+    "belly"
+   ],
+   "value": "chest"
+  },
+  "shelf": {
+   "label": "CUT",
+   "options": [
+    "round",
+    "open"
+   ],
+   "value": "round"
+  },
+  "howl": {
+   "label": "HOWL",
+   "options": [
+    "off",
+    "on"
+   ],
+   "value": "off",
+   "sings": "on"
+  }
+ },
+ "knobs": {
+  "ESS": {
+   "label": "ESSENCE",
+   "value": 0.9,
+   "law": "C",
+   "flip": true
+  },
+  "ATT": {
+   "label": "ATTRIBUTE",
+   "value": 0.5,
+   "law": "B"
+  },
+  "REST": {
+   "label": "GROUND",
+   "value": 0.5,
+   "law": "B"
+  },
+  "MOT": {
+   "label": "AIR",
+   "value": 0.5,
+   "law": "B"
+  },
+  "SUB": {
+   "label": "SUBSTANCE",
+   "value": 0.1,
+   "law": "A"
+  },
+  "INF": {
+   "label": "INFLEXION",
+   "value": 0,
+   "law": "B"
+  }
+ },
+ "start": {
+  "part": "R21",
+  "dials": {
+   "ESS": 5,
+   "ATT": 5,
+   "REST": 5,
+   "MOT": 5,
+   "SUB": 10,
+   "INF": 0
+  }
+ },
+ "parts": {
+  "R27": {
+   "value": "1M",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "R14": {
+   "value": "33k",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "R3": {
+   "value": "4.7M",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "R1": {
+   "value": "4.7M",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "R10": {
+   "value": "15k",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "R16": {
+   "value": "100",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "R4": {
+   "value": "10k",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "R7": {
+   "value": "330k",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "R12": {
+   "value": "220k",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "R32": {
+   "value": "10k",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "R2": {
+   "value": "8.2k",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "R9": {
+   "value": "3.3k",
+   "unit": "Ω",
+   "status": "proposed"
+  },
+  "R13": {
+   "value": "330k",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "R15": {
+   "value": "100",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "R25": {
+   "value": "8.2k",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "R23": {
+   "value": "1.33k",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "R21": {
+   "value": "100",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "R34": {
+   "value": "15k",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "U6": {
+   "value": "470k",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "R11": {
+   "value": "300",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "R30": {
+   "value": "2.7k",
+   "unit": "Ω",
+   "status": "proposed"
+  },
+  "R35": {
+   "value": "100k",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "R19": {
+   "value": "22k",
+   "unit": "Ω",
+   "status": "proposed",
+   "note": "Was 15k. With R8, deeper EQ at the same level."
+  },
+  "R8": {
+   "value": "8.2k",
+   "unit": "Ω",
+   "status": "proposed",
+   "note": "Was 5.6k. See R19."
+  },
+  "R_MIN": {
+   "value": "10k",
+   "unit": "Ω",
+   "status": "proposed"
+  },
+  "R_G1": {
+   "value": "3.3M",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "R_G2": {
+   "value": "2.2M",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "R_GS": {
+   "value": "1k",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "R_F": {
+   "value": "100",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "R_D": {
+   "value": "4.7k",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "R_S": {
+   "value": "2.2k",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "R_PD": {
+   "value": "1M",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "R5": {
+   "value": "680",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "P_ESS": {
+   "value": "10k",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "P_SUB": {
+   "value": "100k",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "C6": {
+   "value": "4.7n",
+   "unit": "F",
+   "status": "proposed"
+  },
+  "C20": {
+   "value": "1n",
+   "unit": "F",
+   "status": "carried"
+  },
+  "C7": {
+   "value": "47u",
+   "unit": "F",
+   "status": "carried"
+  },
+  "C9": {
+   "value": "220n",
+   "unit": "F",
+   "status": "proposed"
+  },
+  "C21": {
+   "value": "100n",
+   "unit": "F",
+   "status": "carried"
+  },
+  "C25": {
+   "value": "220p",
+   "unit": "F",
+   "status": "carried"
+  },
+  "C12": {
+   "value": "180n",
+   "unit": "F",
+   "status": "carried"
+  },
+  "C1": {
+   "value": "33n",
+   "unit": "F",
+   "status": "carried"
+  },
+  "C18": {
+   "value": "47n",
+   "unit": "F",
+   "status": "carried"
+  },
+  "C5": {
+   "value": "220n",
+   "unit": "F",
+   "status": "carried"
+  },
+  "C4": {
+   "value": "82n",
+   "unit": "F",
+   "status": "proposed"
+  },
+  "C23": {
+   "value": "470p",
+   "unit": "F",
+   "status": "carried"
+  },
+  "C13": {
+   "value": "33n",
+   "unit": "F",
+   "status": "carried"
+  },
+  "C8": {
+   "value": "470n",
+   "unit": "F",
+   "status": "carried"
+  },
+  "C2": {
+   "value": "100n",
+   "unit": "F",
+   "status": "proposed",
+   "note": "Was 470n. Cuts the slow wobble after a hard low note by about 5 dB; the low E keeps its level."
+  },
+  "C15": {
+   "value": "470p",
+   "unit": "F",
+   "status": "carried"
+  },
+  "C_B": {
+   "value": "33n",
+   "unit": "F",
+   "status": "proposed",
+   "note": "Was 68n. Keeps about 2 dB more around 100 to 400 Hz."
+  },
+  "C_SUB": {
+   "value": "220n",
+   "unit": "F",
+   "status": "carried"
+  },
+  "C_F": {
+   "value": "47u",
+   "unit": "F",
+   "status": "carried"
+  },
+  "C_O": {
+   "value": "2.2u",
+   "unit": "F",
+   "status": "carried"
+  },
+  "vcc": {
+   "value": 9.03,
+   "unit": "V",
+   "status": "carried",
+   "label": "Supply voltage"
+  },
+  "q4_base": {
+   "value": 2.666,
+   "unit": "V",
+   "status": "carried",
+   "label": "Q4 base trim"
+  },
+  "hfe_Q2": {
+   "value": 147,
+   "unit": "",
+   "status": "carried",
+   "label": "Q2 gain"
+  },
+  "hfe_Q4": {
+   "value": 125,
+   "unit": "",
+   "status": "carried",
+   "label": "Q4 gain"
+  },
+  "hfe_Q5": {
+   "value": 155,
+   "unit": "",
+   "status": "carried",
+   "label": "Q5 gain"
+  },
+  "q3_vth": {
+   "value": 1.6,
+   "unit": "V",
+   "status": "carried",
+   "label": "Q3 threshold"
+  },
+  "q6_vth": {
+   "value": 2.1,
+   "unit": "V",
+   "status": "carried",
+   "label": "Q6 threshold"
+  },
+  "kp": {
+   "value": 0.17,
+   "unit": "",
+   "status": "carried",
+   "label": "2N7000 strength"
+  },
+  "d_is": {
+   "value": 4.66e-11,
+   "unit": "",
+   "status": "carried",
+   "label": "Diode leakage"
+  },
+  "d_n": {
+   "value": 1.3,
+   "unit": "",
+   "status": "carried",
+   "label": "Diode slope"
+  },
+  "rs": {
+   "value": "10k",
+   "unit": "Ω",
+   "status": "carried",
+   "label": "Guitar"
+  },
+  "amp_z": {
+   "value": "1M",
+   "unit": "Ω",
+   "status": "carried",
+   "label": "Amp input"
+  },
+  "R37": {
+   "value": "100",
+   "unit": "Ω",
+   "status": "carried"
+  },
+  "C35": {
+   "value": "200u",
+   "unit": "F",
+   "status": "carried",
+   "label": "Main supply cap"
+  },
+  "C100": {
+   "value": "100u",
+   "unit": "F",
+   "status": "carried"
+  },
+  "C28": {
+   "value": "68n",
+   "unit": "F",
+   "status": "proposed"
+  },
+  "C_TH": {
+   "value": "1u",
+   "unit": "F",
+   "status": "proposed"
+  },
+  "P_ATT": {
+   "value": "250k",
+   "unit": "Ω",
+   "status": "proposed"
+  },
+  "C_A": {
+   "value": "1u",
+   "unit": "F",
+   "status": "proposed"
+  },
+  "C_L": {
+   "value": "100u",
+   "unit": "F",
+   "status": "proposed"
+  },
+  "P_REST": {
+   "value": "5k",
+   "unit": "Ω",
+   "status": "proposed"
+  },
+  "P_MOT": {
+   "value": "5k",
+   "unit": "Ω",
+   "status": "proposed"
+  },
+  "C70": {
+   "value": "10u",
+   "unit": "F",
+   "status": "proposed"
+  },
+  "C71": {
+   "value": "1.5u",
+   "unit": "F",
+   "status": "proposed"
+  },
+  "R71": {
+   "value": "300",
+   "unit": "Ω",
+   "status": "proposed"
+  },
+  "C72": {
+   "value": "68n",
+   "unit": "F",
+   "status": "proposed"
+  },
+  "R72": {
+   "value": "100k",
+   "unit": "Ω",
+   "status": "proposed"
+  },
+  "R73": {
+   "value": "10k",
+   "unit": "Ω",
+   "status": "proposed"
+  },
+  "C80": {
+   "value": "470n",
+   "unit": "F",
+   "status": "proposed"
+  },
+  "C81": {
+   "value": "39n",
+   "unit": "F",
+   "status": "proposed"
+  },
+  "R81": {
+   "value": "1k",
+   "unit": "Ω",
+   "status": "proposed"
+  },
+  "C82": {
+   "value": "8.2n",
+   "unit": "F",
+   "status": "proposed"
+  },
+  "R82": {
+   "value": "100k",
+   "unit": "Ω",
+   "status": "proposed"
+  },
+  "R83": {
+   "value": "10k",
+   "unit": "Ω",
+   "status": "proposed"
+  },
+  "C91": {
+   "value": "22n",
+   "unit": "F",
+   "status": "proposed"
+  },
+  "R91": {
+   "value": "300",
+   "unit": "Ω",
+   "status": "proposed"
+  },
+  "C92": {
+   "value": "8.2n",
+   "unit": "F",
+   "status": "proposed"
+  },
+  "R92": {
+   "value": "100k",
+   "unit": "Ω",
+   "status": "proposed"
+  },
+  "R93": {
+   "value": "10k",
+   "unit": "Ω",
+   "status": "proposed"
+  },
+  "R_H1": {
+   "value": "100k",
+   "unit": "Ω",
+   "status": "proposed"
+  },
+  "R_H2": {
+   "value": "100k",
+   "unit": "Ω",
+   "status": "proposed"
+  },
+  "C_H": {
+   "value": "47u",
+   "unit": "F",
+   "status": "proposed"
+  },
+  "R6": {
+   "value": "220k",
+   "unit": "Ω",
+   "status": "proposed"
+  },
+  "hfe_g": {
+   "value": "200",
+   "unit": "",
+   "status": "proposed",
+   "label": "Q7 to Q10 gain"
+  },
+  "R101": {
+   "value": "100k",
+   "unit": "Ω",
+   "status": "proposed"
+  },
+  "R103": {
+   "value": "10k",
+   "unit": "Ω",
+   "status": "proposed"
+  },
+  "C101": {
+   "value": "1u",
+   "unit": "F",
+   "status": "proposed"
+  },
+  "C_S": {
+   "value": "470n",
+   "unit": "F",
+   "status": "proposed"
+  },
+  "R_PS": {
+   "value": "1M",
+   "unit": "Ω",
+   "status": "proposed"
+  },
+  "C_N": {
+   "value": "68n",
+   "unit": "F",
+   "status": "proposed"
+  },
+  "R_PN": {
+   "value": "1M",
+   "unit": "Ω",
+   "status": "proposed"
+  },
+  "R_PB": {
+   "value": "1M",
+   "unit": "Ω",
+   "status": "proposed"
+  },
+  "C_FB": {
+   "value": "10n",
+   "unit": "F",
+   "status": "proposed"
+  },
+  "R_FB": {
+   "value": "220k",
+   "unit": "Ω",
+   "status": "proposed"
+  },
+  "P_INF": {
+   "value": "10k",
+   "unit": "Ω",
+   "status": "proposed",
+   "note": "Dual B10k, one shaft. Linear, so FOLD can turn one half round and both modes meet exactly at noon."
+  },
+  "R_IP": {
+   "value": "470",
+   "unit": "Ω",
+   "status": "proposed",
+   "note": "Sets how polite INFLEXION may get. 1k gives a bit more touch and a bit less dirt."
+  },
+  "R_B1": {
+   "value": "2.2M",
+   "unit": "Ω",
+   "status": "proposed",
+   "note": "HOWL anti-pop, with R_B2 and C_BM."
+  },
+  "R_B2": {
+   "value": "2.2M",
+   "unit": "Ω",
+   "status": "proposed",
+   "note": "See R_B1."
+  },
+  "C_BM": {
+   "value": "100n",
+   "unit": "F",
+   "status": "proposed",
+   "note": "Grounds the middle of the two, so HOWL cannot leak when off."
+  },
+  "R74": {
+   "value": "1k",
+   "unit": "Ω",
+   "status": "proposed",
+   "note": "In series with the GROUND wiper: +10 / −12 dB instead of +14 / −18. Same peak."
+  },
+  "R84": {
+   "value": "470",
+   "unit": "Ω",
+   "status": "proposed",
+   "note": "In series with the AIR wiper: +10 / −12 dB instead of +11 / −14. Same peaks."
+  }
+ },
+ "readings": [],
+ "decisions": [
+  {
+   "text": "BODY merges the CHEST/BELLY and FULL/TIGHT toggles",
+   "why": "Belly plus tight cancel each other; one switch orders them as one gesture.",
+   "by": "Claude",
+   "date": "2026-12-30",
+   "parts": [
+    "C6",
+    "C28",
+    "C_TH"
+   ],
+   "status": "proposed"
+  },
+  {
+   "text": "ATTRIBUTE is a single pot that moves only Q4 base",
+   "why": "One knob, one true reading. The second gang in the D2 leg mostly changed level.",
+   "by": "Claude",
+   "date": "2026-12-30",
+   "parts": [
+    "P_ATT",
+    "C_A"
+   ],
+   "status": "proposed"
+  },
+  {
+   "text": "LEAD A/B replace the voice switch emitter pole, AC coupled to ground through C_L",
+   "why": "No DC in the pots or the footswitch, and R23 always carries the stack current.",
+   "by": "Claude",
+   "date": "2026-12-30",
+   "parts": [
+    "C_L",
+    "P_INF"
+   ],
+   "status": "proposed"
+  },
+  {
+   "text": "Q10 buffers the clip node",
+   "why": "The flat EQ took 6 dB off the clip node.",
+   "by": "Claude",
+   "date": "2026-12-30",
+   "parts": [
+    "R101",
+    "R103",
+    "C101"
+   ],
+   "status": "proposed"
+  },
+  {
+   "text": "R9 is 3.3k",
+   "why": "Puts full volume 1.3 dB above Strange Master.",
+   "by": "Claude",
+   "date": "2026-12-30",
+   "parts": [
+    "R9"
+   ],
+   "status": "proposed"
+  },
+  {
+   "text": "Names: A and B are DURATION (for now); ATTRIBUTE keeps its name and alters quality; the treble and bass pair is ORIENTATION, with Lat. (treble) and Long. (bass)",
+   "why": null,
+   "by": "Daniel",
+   "date": "2026-12-30",
+   "parts": [
+    "P_INF",
+    "P_ATT",
+    "P_REST",
+    "P_MOT"
+   ]
+  },
+  {
+   "text": "Heavy keeps its attack: C4 is 82n. Sag is chosen, on a switch that adds C_S 470n across C4. A resistor into Q2 base was tried and dropped: it cost octave, dirt and most of the sag",
+   "why": "\"try and not have too much sag, it should still have attack and bite, perhaps sag on a switch\"",
+   "by": "Daniel (aim), Claude (parts)",
+   "date": "2026-12-30",
+   "parts": [
+    "C4",
+    "C_S",
+    "R_PS"
+   ],
+   "status": "proposed"
+  },
+  {
+   "text": "C4 is 150n again at home: 82n always in, plus 68n at SAG SOME",
+   "why": "\"that was pretty important last time\": the dirt and low end depend on it",
+   "by": "Daniel (idea), Claude (tested)",
+   "date": "2026-12-30",
+   "parts": [
+    "C4",
+    "C_N",
+    "C_S"
+   ],
+   "status": "proposed"
+  },
+  {
+   "text": "ESSENCE is a single gang; one fixed 10k replaces R_MIN and the second gang",
+   "why": "within about 2.5 dB everywhere in the model",
+   "by": "Daniel (idea), Claude (tested)",
+   "date": "2026-12-30",
+   "parts": [
+    "R_MIN",
+    "P_ESS"
+   ],
+   "status": "proposed"
+  },
+  {
+   "text": "The shelf hangs on Q5 before C9, and C9 is 220n",
+   "why": "same sound; C9 only feeds SUBSTANCE",
+   "by": "Daniel (idea), Claude (tested)",
+   "date": "2026-12-30",
+   "parts": [
+    "C9",
+    "R_MIN"
+   ],
+   "status": "proposed"
+  },
+  {
+   "text": "SHELF OPEN lets the squarer wave out; HOWL feeds Q10 back to the input; CLIP is a pot",
+   "why": "asked for harsher shapes and a feedback path; \"clip is coming close to a pot\"",
+   "by": "Daniel (idea), Claude (tested)",
+   "date": "2026-12-30",
+   "parts": [
+    "C_B",
+    "C_FB",
+    "R_FB",
+    "P_INF"
+   ],
+   "status": "proposed"
+  },
+  {
+   "text": "LEAD is dropped: one DURATION knob, and the second footswitch is HOWL",
+   "why": null,
+   "by": "Daniel (dropped LEAD), Claude (HOWL on the footswitch)",
+   "date": "2026-12-30",
+   "parts": [
+    "P_INF",
+    "R_FB"
+   ],
+   "status": "proposed"
+  },
+  {
+   "text": "Later: HOWL as a soft-touch switch (CMOS), with a slide switch on the back plate for momentary or latched. Idea only, no schematic yet",
+   "why": "\"it would be cool worth it\"",
+   "by": "Daniel",
+   "date": "2026-12-30",
+   "parts": [
+    "R_FB"
+   ],
+   "status": "idea"
+  },
+  {
+   "text": "The pedal is named Heavy Monster",
+   "why": null,
+   "by": "Daniel",
+   "date": "2026-12-30",
+   "parts": [],
+   "status": "proposed"
+  },
+  {
+   "text": "DURATION is renamed EXPRESSION and turned round: clockwise is more touch",
+   "why": null,
+   "by": "Daniel (name), Claude (direction)",
+   "date": "2026-12-30",
+   "parts": [
+    "P_INF"
+   ],
+   "status": "proposed"
+  },
+  {
+   "text": "Main tone comes first: thick and sustaining, no farts. HOWL is an effect on an effect",
+   "why": "\"we need both to be good\"",
+   "by": "Daniel",
+   "date": "2026-12-30",
+   "parts": [
+    "C2",
+    "C_B",
+    "R19",
+    "R8"
+   ],
+   "status": "proposed"
+  },
+  {
+   "text": "HOWL runs from Q5 to after C6",
+   "why": "Daniel asked to check before or after C6. After C6 is the low rumble",
+   "by": "Daniel (where), Claude (values)",
+   "date": "2026-12-30",
+   "parts": [
+    "C_FB",
+    "R_FB"
+   ],
+   "status": "proposed"
+  },
+  {
+   "text": "No bleed resistor across the HOWL switch",
+   "why": "4.7M there made the pedal sing with HOWL off and Long. full up",
+   "by": "Claude",
+   "date": "2026-12-30",
+   "parts": [
+    "C_FB"
+   ],
+   "status": "proposed"
+  },
+  {
+   "text": "CLIP is renamed COMPRESSION and turned round: clockwise is held harder and quieter",
+   "why": "With EXPRESSION right it takes the soft-to-hard range from 9.4 to 5.7 dB",
+   "by": "Daniel (name), Claude (direction)",
+   "date": "2026-12-30",
+   "parts": [
+    "P_INF"
+   ],
+   "status": "proposed"
+  },
+  {
+   "text": "COMPRESSION and EXPRESSION become one knob, INFLEXION, on a dual A50k with 470 ohm across one half",
+   "why": "COMPRESSION alone did little unless EXPRESSION was up. Leaning heavy, not subtle",
+   "by": "Daniel (dual gang, parallel resistor, name), Claude (values)",
+   "date": "2026-12-30",
+   "parts": [
+    "P_INF",
+    "R_IP"
+   ],
+   "status": "proposed"
+  },
+  {
+   "text": "SAG uses the same two-pole switch as BODY, so it reads FULL, SOME, NONE in order",
+   "why": null,
+   "by": "Claude",
+   "date": "2026-12-30",
+   "parts": [
+    "C_S",
+    "C_N"
+   ],
+   "status": "proposed"
+  },
+  {
+   "text": "HOWL gets an anti-pop T: two 2.2M across the switch, 100n from their middle to ground",
+   "why": "C_FB otherwise hangs loose across 2.6 V. A plain resistor there made the pedal sing",
+   "by": "Claude",
+   "date": "2026-12-30",
+   "parts": [
+    "R_B1",
+    "R_B2",
+    "C_BM"
+   ],
+   "status": "proposed"
+  },
+  {
+   "text": "C12 stays 180n",
+   "why": "330n made a hard low E about 1.7 dB thinner and chords sag more in the model",
+   "by": "Claude",
+   "date": "2026-12-30",
+   "parts": [
+    "C12"
+   ],
+   "status": "carried"
+  },
+  {
+   "text": "FOLD, a small switch, turns one half of INFLEXION round",
+   "why": "Brings back loud and slammed. At noon it changes nothing",
+   "by": "Daniel (swap a gang), Claude (linear pot, name)",
+   "date": "2026-12-30",
+   "parts": [
+    "P_INF"
+   ],
+   "status": "proposed"
+  },
+  {
+   "text": "INFLEXION becomes a dual B10k",
+   "why": "A log pot turned round sat still, then dropped off a cliff at 10",
+   "by": "Claude",
+   "date": "2026-12-30",
+   "parts": [
+    "P_INF"
+   ],
+   "status": "proposed"
+  },
+  {
+   "text": "INFLEXION is the big knob, 40 mm",
+   "why": "small, medium, large in an arcing swoop",
+   "by": "Daniel",
+   "date": "2026-12-30",
+   "parts": [
+    "P_INF"
+   ],
+   "status": "proposed"
+  },
+  {
+   "text": "Switches renamed: BODY is STRATA, SAG is MEMORY, SHELF is PLATEAU, HOWL is REFRAIN; FOLD stays",
+   "why": "Each name is literally what the switch does: stacked caps, a charge kept from the last hit, a flat top, a phrase fed back",
+   "by": "Daniel (asked for Deleuze), Claude (names)",
+   "date": "2026-12-30",
+   "parts": [],
+   "status": "proposed"
+  },
+  {
+   "text": "PLATEAU (was SHELF) is renamed CUT",
+   "why": "Up cuts C_B from ground and lets the square wave through",
+   "by": "Daniel",
+   "date": "2026-12-30",
+   "parts": [
+    "C_B"
+   ],
+   "status": "proposed"
+  },
+  {
+   "text": "MEMORY (was SAG) is renamed SPEED: FAST, MID, SLOW, with FAST up",
+   "why": "Speeds and slownesses define a body, beside Long. and Lat.; and it is how a player would say it",
+   "by": "Daniel",
+   "date": "2026-12-30",
+   "parts": [
+    "C_S",
+    "C_N"
+   ],
+   "status": "proposed"
+  },
+  {
+   "text": "STRATA is renamed FLOW, and REFRAIN goes back to HOWL. Panel order: FOLD, SPEED, FLOW, CUT",
+   "why": "Switch names are one syllable and work as verbs. FLOW sits over CUT because they are a pair",
+   "by": "Daniel (FLOW, and the rule), Claude (HOWL, order)",
+   "date": "2026-12-30",
+   "parts": [],
+   "status": "proposed"
+  },
+  {
+   "text": "The pedal is named Harmonic Monster, HM 3.145 when finished",
+   "why": "It keeps the HM of the HM-2 stack and the Monster / Master rhythm, and harmonics are what it is made of",
+   "by": "Daniel",
+   "date": "2026-12-30",
+   "parts": [],
+   "status": "proposed"
+  },
+  {
+   "text": "The four switches are full-size slides mounted behind the panel, screws showing; right means more: SPEED FAST, FLOW BELLY, CUT OPEN",
+   "why": "A long throw and a solid body, like Strange Master. Switchcraft 3-way (StewMac 1232) for SPEED and FLOW, 2-way (1233) for FOLD and CUT. Right-hand screws, slots and names share straight lines",
+   "by": "Daniel",
+   "date": "2026-12-30",
+   "parts": [],
+   "status": "proposed"
+  },
+  {
+   "text": "Long. and Lat. are renamed GROUND (bass) and AIR (treble), still under ORIENTATION",
+   "why": "The first thing you orient by is which way is down",
+   "by": "Daniel",
+   "date": "2026-12-30",
+   "parts": [],
+   "status": "proposed"
+  },
+  {
+   "text": "GROUND and AIR have the same reach: +10 / −12 dB",
+   "why": "One resistor in each wiper, R74 1k and R84 470. The peaks and the howl notes stay where they were; full GROUND gives up about 4 dB of its boost",
+   "by": "Daniel",
+   "date": "2026-12-30",
+   "parts": [
+    "R74",
+    "R84"
+   ],
+   "status": "proposed"
+  },
+  {
+   "text": "ESSENCE sits under ATTRIBUTE; INFLEXION sits midway between SUBSTANCE and GROUND, level with the gap between SPEED and FLOW",
+   "why": "Finger room beside the big knob, and the switches and their screws fit behind the panel",
+   "by": "Daniel",
+   "date": "2026-12-30",
+   "parts": [],
+   "status": "proposed"
+  },
+  {
+   "text": "FOLD is a direction, not an amount: the slide points at INFLEXION's loud end. Right is normal, left is folded",
+   "why": "FOLD swaps the two sides of INFLEXION; at noon both are the same",
+   "by": "Daniel (left/right), Claude (points at the loud end)",
+   "date": "2026-12-30",
+   "parts": [],
+   "status": "proposed"
+  },
+  {
+   "text": "SPEED and FLOW step in order, 1-2-3 left to right: SLOW, MID, FAST and TIGHT, CHEST, BELLY",
+   "why": "Each step adds to the last. The Switchcraft 3-way joins neighbouring lugs (A-B, B-C, C-D; seen from the front, left to right), it has no common lug. FLOW: row 1 on C, with B and D tied, to C28; row 2 on C and D to C_TH. SPEED: row 1 on B, with A and C tied, to C_N; row 2 on A and B to C_S. Leave the other lugs empty. Check with a meter before soldering",
+   "by": "Daniel (order), Claude (lugs)",
+   "date": "2026-12-30",
+   "parts": [
+    "C28",
+    "C_TH",
+    "C_N",
+    "C_S"
+   ],
+   "status": "proposed"
+  }
+ ],
+ "relations": [],
+ "log": [],
+ "stages": [
+  {
+   "id": "s1",
+   "label": "Input + Q3",
+   "from": "SRC",
+   "to": "D3",
+   "parts": [
+    "Q3",
+    "R14",
+    "C21",
+    "C12",
+    "R15",
+    "C18"
+   ],
+   "membership": {
+    "status": "proposed",
+    "by": "Claude",
+    "note": "Read from the sections of circuit.txt. Daniel has not confirmed it yet."
+   }
+  },
+  {
+   "id": "s2",
+   "label": "Q4 + Q2 stack",
+   "from": "D3",
+   "to": "C2N",
+   "parts": [
+    "Q4",
+    "Q2",
+    "C4",
+    "R21",
+    "R23",
+    "C5",
+    "U6",
+    "C_S",
+    "C_N"
+   ],
+   "membership": {
+    "status": "proposed",
+    "by": "Claude",
+    "note": "Read from the sections of circuit.txt. Daniel has not confirmed it yet."
+   }
+  },
+  {
+   "id": "s3",
+   "label": "Clip network",
+   "from": "C2N",
+   "to": "CL",
+   "parts": [
+    "D1",
+    "D2",
+    "R30",
+    "C13",
+    "C8"
+   ],
+   "membership": {
+    "status": "proposed",
+    "by": "Claude",
+    "note": "Read from the sections of circuit.txt. Daniel has not confirmed it yet."
+   }
+  },
+  {
+   "id": "s4",
+   "label": "Q10 guard + Q5",
+   "from": "CL",
+   "to": "C5N",
+   "parts": [
+    "Q10",
+    "Q5",
+    "C2",
+    "C101",
+    "R9"
+   ],
+   "membership": {
+    "status": "proposed",
+    "by": "Claude",
+    "note": "Read from the sections of circuit.txt. Daniel has not confirmed it yet."
+   }
+  },
+  {
+   "id": "s5",
+   "label": "CUT shelf + SUBSTANCE",
+   "from": "C5N",
+   "to": "NG6",
+   "parts": [
+    "C_B",
+    "R_MIN",
+    "C9",
+    "C_SUB"
+   ],
+   "membership": {
+    "status": "proposed",
+    "by": "Claude",
+    "note": "Read from the sections of circuit.txt. Daniel has not confirmed it yet."
+   }
+  },
+  {
+   "id": "s6",
+   "label": "Q6 output",
+   "from": "NG6",
+   "to": "OUT",
+   "parts": [
+    "Q6",
+    "R_D",
+    "R_S",
+    "C_O"
+   ],
+   "membership": {
+    "status": "proposed",
+    "by": "Claude",
+    "note": "Read from the sections of circuit.txt. Daniel has not confirmed it yet."
+   }
+  },
+  {
+   "id": "s7",
+   "label": "GROUND + AIR",
+   "aside": true,
+   "from": "E5",
+   "to": "B5",
+   "parts": [
+    "C70",
+    "R_REa",
+    "R_REb",
+    "R74",
+    "C71",
+    "R71",
+    "C72",
+    "R72",
+    "Q7",
+    "R73",
+    "C80",
+    "R_MOa",
+    "R_MOb",
+    "R84",
+    "C81",
+    "R81",
+    "C82",
+    "R82",
+    "Q8",
+    "R83",
+    "C91",
+    "R91",
+    "C92",
+    "R92",
+    "Q9",
+    "R93"
+   ],
+   "membership": {
+    "status": "proposed",
+    "by": "Claude",
+    "note": "Read from the sections of circuit.txt. Daniel has not confirmed it yet."
+   }
+  },
+  {
+   "id": "s8",
+   "label": "HOWL loop",
+   "aside": true,
+   "from": "C5N",
+   "to": "N3",
+   "parts": [
+    "C_FB",
+    "R_HOW",
+    "R_FB",
+    "R_B1",
+    "C_BM",
+    "R_B2"
+   ],
+   "membership": {
+    "status": "proposed",
+    "by": "Claude",
+    "note": "Read from the sections of circuit.txt. Daniel has not confirmed it yet."
+   }
+  },
+  {
+   "id": "s9",
+   "label": "Half-supply REF",
+   "aside": true,
+   "quiet": [
+    "REF"
+   ],
+   "from": "REF",
+   "to": "REF",
+   "parts": [
+    "R_H1",
+    "R_H2",
+    "C_H"
+   ],
+   "membership": {
+    "status": "proposed",
+    "by": "Claude",
+    "note": "Read from the sections of circuit.txt. Daniel has not confirmed it yet."
+   }
+  }
+ ],
+ "probeLabels": {
+  "TP1": "Q3 gate",
+  "TP2": "Q3 drain",
+  "TP3": "Q3 source",
+  "TP4": "Q4 base",
+  "TP5": "Q4 emitter",
+  "TP6": "Q4 collector",
+  "TP7": "Node N",
+  "TP8": "Q2 emitter",
+  "TP9": "Q2 base",
+  "TP10": "Q2 collector",
+  "TP11": "Clip node",
+  "TP12": "Q5 base",
+  "TP13": "Q5 emitter",
+  "TP14": "Q5 collector",
+  "TP15": "Q6 gate",
+  "TP16": "Q6 source",
+  "TP17": "EQ reference"
+ },
+ "layout": "schematic.json",
+ "purposes": {
+  "R27": {
+   "text": "Holds the input at ground when nothing drives it, so switching the pedal in does not pop.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R14": {
+   "text": "Series resistance ahead of Q3. Against the feedback through R1 it sets the first stage gain, and it gives C25 something to work against.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R3": {
+   "text": "Lower half of Q3's gate divider. With R1 it sets where Q3 rests.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R1": {
+   "text": "Feeds Q3's drain back to its gate. It sets where Q3 rests and, against R14, how much Q3 amplifies.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R10": {
+   "text": "Q3's drain load: turns Q3's current into the voltage the next stage receives.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R16": {
+   "text": "The least resistance Q3's source ever sees, so ESSENCE at its end stop cannot push Q3's gain without limit.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R4": {
+   "text": "Series resistance into Q4's base: sets how hard Q3 drives the stack.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R7": {
+   "text": "Lower half of Q4's base divider, against the trim above it.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R12": {
+   "text": "Joins Q4's base to its emitter, so the emitter follows the base less stiffly.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R32": {
+   "text": "Series resistance between the stack and the clip line. The diodes clip against it, and it keeps them from loading Q2 directly.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R2": {
+   "text": "The always-connected path to the diodes, through C13. Sets how firmly they grip before INFLEXION opens the other path.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R9": {
+   "text": "Series resistance into Q5's base. With the EQ it sets Q5's gain and the finished level.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R13": {
+   "text": "Upper half of Q5's base divider.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R15": {
+   "text": "Limits how much C1 and C18 can bypass Q3's source: the height of the first stage's top-end lift.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R25": {
+   "text": "Q4's emitter resistor. It sets the current the whole stack shares and is where Q4's output signal appears.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R23": {
+   "text": "Always carries the resting current of the stack, so INFLEXION and its wiring never do.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R21": {
+   "text": "Between Q2's emitter and node N. Sets how hard you pick to land in the 3rd-harmonic null.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R34": {
+   "text": "Q2's collector load: turns the stack's current into the output voltage.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "U6": {
+   "text": "Feeds Q2's collector back to its base. Sets where Q2 rests and tames its gain.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R11": {
+   "text": "The least resistance in that path, so the diodes grip hard when INFLEXION's second half is at its low end.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R30": {
+   "text": "In series with D2. Makes one half of the wave clip softer than the other: the asymmetry of the clipper.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R35": {
+   "text": "Lower half of Q5's base divider.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R19": {
+   "text": "Q5's collector load.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R8": {
+   "text": "Q5's emitter resistor. Sets Q5's current, and its signal feeds the tops of GROUND and AIR.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R_MIN": {
+   "text": "Sets how deep the C_B shelf can cut. It takes the place of ESSENCE's second gang.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R_G1": {
+   "text": "Upper half of Q6's gate divider: rests the gate at half the supply.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R_G2": {
+   "text": "Lower half of Q6's gate divider: rests the gate at half the supply.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R_GS": {
+   "text": "A small resistance right at Q6's gate, to stop it oscillating.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R_F": {
+   "text": "With C_F, filters the supply before it reaches Q6.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R_D": {
+   "text": "Q6's drain load. With R_S it sets Q6's gain, and it is the pedal's output resistance.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R_S": {
+   "text": "Q6's source resistor. Sets Q6's current and, against R_D, its gain.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R_PD": {
+   "text": "Holds the output at ground, so switching the pedal in does not pop.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R5": {
+   "text": "A little series resistance at the output, so a long cable or a short does not load Q6 directly.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "P_ESS": {
+   "text": "ESSENCE, one gang. Sets how much of Q3's source resistance C12 bypasses, which pushes mids into the clipper.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "P_SUB": {
+   "text": "SUBSTANCE, the volume. Its wiper takes a share of the signal after the shelf.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C6": {
+   "text": "Carries the signal from Q3's drain to Q4's base. On its own it is FLOW at TIGHT: little low end enters the stack.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C20": {
+   "text": "Joins Q4's base to its emitter at the highest frequencies: trims the top end entering the stack.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C7": {
+   "text": "Holds Q4's collector still for signal, so R23 and INFLEXION act only on Q2's emitter.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C9": {
+   "text": "Carries Q5's output to SUBSTANCE. The shelf no longer hangs on it.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C21": {
+   "text": "Lets the guitar signal through to Q3's gate and keeps the gate's resting voltage off the guitar.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C25": {
+   "text": "Feeds the highest frequencies from drain back to gate, so Q3 amplifies them less. Keeps radio and hiss down.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C12": {
+   "text": "Bypasses part of Q3's source resistance, so Q3 amplifies more above a corner that ESSENCE moves.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C1": {
+   "text": "In series with C18 (19.4 nF together) it bypasses Q3's source at high frequencies: the top-end lift of the first stage.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C18": {
+   "text": "In series with C1 (19.4 nF together) it bypasses Q3's source at high frequencies: the top-end lift of the first stage.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C5": {
+   "text": "Bypasses node N to the supply. Kept small for the touch effects.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C4": {
+   "text": "Carries Q4's emitter signal to Q2's base. On its own it is SPEED at FAST: the attack stays.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C23": {
+   "text": "Feeds the highest frequencies from Q2's collector back to its base: takes fizz off the stack.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C13": {
+   "text": "Lets only frequencies above its corner reach the diodes through R2. This path is always in.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C8": {
+   "text": "The larger way to the diodes, so clipping reaches lower notes. INFLEXION's second half sits in series with it.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C2": {
+   "text": "Carries the clipped signal to Q10 and keeps the resting voltages apart.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C15": {
+   "text": "Feeds the highest frequencies from Q5's collector back to its base: smooths the top after clipping.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C_B": {
+   "text": "The shelf capacitor. At CUT ROUND it pulls mids and highs down. At OPEN it lets go of ground and the squarer wave comes through.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C_SUB": {
+   "text": "Carries the volume wiper's signal to Q6's gate and keeps the gate's resting voltage off the pot, so volume leaves the tone alone.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C_F": {
+   "text": "With R_F, filters the supply before it reaches Q6.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C_O": {
+   "text": "Carries Q6's output to the jack and keeps its resting voltage off the cable.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "q4_base": {
+   "text": "The trim, R18. Solved so Q4's base rests at this voltage with ATTRIBUTE at noon.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "rs": {
+   "text": "Stands in for the guitar and cable: the resistance the pedal sees at its input.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "amp_z": {
+   "text": "Stands in for the amplifier's input: the load the pedal drives.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R37": {
+   "text": "With C100, filters Q3's supply so ripple from the rail doesn't reach the first stage, the most sensitive one.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C100": {
+   "text": "Holds Q3's supply steady behind R37.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C28": {
+   "text": "Sits beside C6 in CHEST and BELLY, so more low end enters the stack.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C_TH": {
+   "text": "BELLY only. Bypasses Q3's source all the way down, so Q3 amplifies the lows too.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "P_ATT": {
+   "text": "ATTRIBUTE. Moves Q4's resting voltage and nothing else, so it bends the symmetry of the stack.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C_A": {
+   "text": "Smooths the voltage ATTRIBUTE sends to Q4, so supply ripple and pot noise stay out.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C_L": {
+   "text": "Joins node N to INFLEXION for signal only, so the pot carries no resting current.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "P_REST": {
+   "text": "GROUND, the bass side of ORIENTATION. Leans the low trap towards Q5's emitter for boost or its base for cut.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "P_MOT": {
+   "text": "AIR, the treble side of ORIENTATION. Leans the two upper traps towards Q5's emitter for boost or its base for cut.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C70": {
+   "text": "Joins GROUND to Q5's emitter for signal only.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C71": {
+   "text": "The capacitor of GROUND's trap. With the coil Q7 makes, it sets where the trap sits.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R71": {
+   "text": "The series resistance of the coil Q7 makes: the wider the trap, the larger this is.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C72": {
+   "text": "With R71 and R72 sets how large a coil Q7 makes.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R72": {
+   "text": "Rests Q7 on REF, and with R71 and C72 sets how large a coil it makes.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R73": {
+   "text": "Q7's emitter load. Sets its current.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C80": {
+   "text": "Joins AIR to Q5's emitter for signal only.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C81": {
+   "text": "The capacitor of AIR's first trap. With the coil Q8 makes, it sets where the trap sits.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R81": {
+   "text": "The series resistance of the coil Q8 makes: the wider the trap, the larger this is.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C82": {
+   "text": "With R81 and R82 sets how large a coil Q8 makes.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R82": {
+   "text": "Rests Q8 on REF, and with R81 and C82 sets how large a coil it makes.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R83": {
+   "text": "Q8's emitter load. Sets its current.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C91": {
+   "text": "The capacitor of AIR's second trap. With the coil Q9 makes, it sets where the trap sits.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R91": {
+   "text": "The series resistance of the coil Q9 makes: the wider the trap, the larger this is.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C92": {
+   "text": "With R91 and R92 sets how large a coil Q9 makes.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R92": {
+   "text": "Rests Q9 on REF, and with R91 and C92 sets how large a coil it makes.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R93": {
+   "text": "Q9's emitter load. Sets its current.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R_H1": {
+   "text": "Upper half of the divider that makes REF, half the supply.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R_H2": {
+   "text": "Lower half of the divider that makes REF, half the supply.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C_H": {
+   "text": "Holds REF steady, so Q7, Q8, Q9 and Q10 all rest on a quiet voltage.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R6": {
+   "text": "Carries ATTRIBUTE's voltage to Q4's base without loading the signal there.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R101": {
+   "text": "Rests Q10's base at the half-supply reference.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R103": {
+   "text": "Q10's emitter load. Sets its current.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C101": {
+   "text": "Carries Q10's output to Q5 and keeps the resting voltages apart.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C_S": {
+   "text": "Added beside C4 at SPEED SLOW: Q2's bias leans further after a hit and takes longer to come back. That is the sag.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R_PS": {
+   "text": "Keeps C_S charged while it is switched out, so SPEED should not thump.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C_N": {
+   "text": "Added beside C4 at SPEED MID and SLOW: more low end into Q2, and some sag.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R_PN": {
+   "text": "Keeps C_N charged while it is switched out, so SPEED should not thump.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R_PB": {
+   "text": "Keeps C_B charged while CUT is OPEN.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C_FB": {
+   "text": "Takes Q5's output for the howl, after the EQ, so GROUND and AIR tune the note.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R_FB": {
+   "text": "Sets how strongly the howl feeds back into the stack.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "P_INF": {
+   "text": "INFLEXION, two gangs on one shaft. One half sets the resistance under Q2, how much the hands get through. The other opens the clip ceiling.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R_IP": {
+   "text": "Across the first half of INFLEXION. Limits how polite the stack can get at the far end.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R_B1": {
+   "text": "Holds C_FB at the right resting voltage while HOWL is off, so it should not pop.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R_B2": {
+   "text": "Second half of the anti-pop T, from its middle to the stack.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C_BM": {
+   "text": "Shorts signal at the middle of the T to ground, so the pedal does not sing with HOWL off.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R74": {
+   "text": "In GROUND's wiper. Holds its reach to about +10 and −12 dB.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R84": {
+   "text": "In AIR's wiper. Holds its reach to about +10 and −12 dB.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "Q3": {
+   "text": "First amplifier. Lifts the guitar signal before it reaches the stack.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "Q4": {
+   "text": "Lower half of the stacked pair. It shares one current with Q2, and its emitter drives Q2's base through C4.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "Q2": {
+   "text": "Upper half of the stacked pair: the stage that amplifies and mangles. Its collector is the stack's output.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "D1": {
+   "text": "Clips one half of the wave straight to ground.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "D2": {
+   "text": "Clips the other half of the wave, through R30, so that half is clipped more softly.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "Q10": {
+   "text": "The guard. Copies the clip node at low impedance, so the EQ after it does not pull the clipper down.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "Q5": {
+   "text": "Recovery amplifier. Brings the clipped signal back up to level, with GROUND and AIR shaping it from emitter to base.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "Q7": {
+   "text": "Acts as a coil, with R71, C72 and R72. It is the inductor of GROUND's trap, without winding one.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "Q8": {
+   "text": "Acts as a coil, with R81, C82 and R82. It is the inductor of AIR's first trap, without winding one.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "Q9": {
+   "text": "Acts as a coil, with R91, C92 and R92. It is the inductor of AIR's second trap, without winding one.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "Q6": {
+   "text": "Output booster. A gain of about 2 that limits softly when driven hard.",
+   "by": "Claude",
+   "status": "proposed"
+  }
+ },
+ "carriedFrom": "strange-master",
+ "expect": {
+  "pick": 0.1,
+  "freq": 196,
+  "within": 0.06,
+  "volts": {
+   "G3": 3.3,
+   "D3": 6.6,
+   "S3": 1.6,
+   "B4": 2.67,
+   "FA": 5.5,
+   "E4": 2.1,
+   "C4N": 3.6,
+   "J": 3.9,
+   "C2N": 5.3,
+   "E2": 3.95,
+   "B2": 4.6,
+   "B5": 2.02,
+   "E5": 1.42,
+   "C5N": 5.26,
+   "NG6": 3.6,
+   "S6": 1.4,
+   "D6": 5.9,
+   "REF": 4.2
+  }
+ },
+ "waves": {
+  "title": "HARMONIC MONSTER",
+  "home": {
+   "dials": {
+    "ESS": 5,
+    "ATT": 5,
+    "REST": 5,
+    "MOT": 5,
+    "SUB": 5,
+    "INF": 0
+   },
+   "switches": {}
+  },
+  "reference": {
+   "project": "strange-master",
+   "voice": "Up",
+   "label": "Strange Master",
+   "say": "its up voice, ATTRIBUTE flat"
+  },
+  "voices": [
+   {
+    "name": "Home",
+    "say": "all at noon, CHEST, SPEED MID, ROUND, INFLEXION 0"
+   },
+   {
+    "name": "Square",
+    "say": "BELLY, OPEN, INFLEXION 5, GROUND 7, AIR 8",
+    "dials": {
+     "REST": 7,
+     "MOT": 8,
+     "INF": 5
+    },
+    "switches": {
+     "body": "belly",
+     "shelf": "open"
+    }
+   },
+   {
+    "name": "Saw",
+    "say": "ESSENCE 3, TIGHT, GROUND 8, AIR 8",
+    "dials": {
+     "ESS": 3,
+     "REST": 8,
+     "MOT": 8
+    },
+    "switches": {
+     "body": "tight"
+    }
+   },
+   {
+    "name": "Ugly",
+    "say": "ESSENCE 0, ATTRIBUTE 0, GROUND 0, AIR 10, OPEN",
+    "dials": {
+     "ESS": 0,
+     "ATT": 0,
+     "REST": 0,
+     "MOT": 10
+    },
+    "switches": {
+     "shelf": "open"
+    }
+   }
+  ],
+  "sweeps": [
+   {
+    "knob": "ESS",
+    "at": [
+     0,
+     3,
+     6,
+     8,
+     10
+    ],
+    "show": "response",
+    "node": "B4",
+    "title": "what goes into the clipping",
+    "note": "gain at Q4's base, by dial"
+   },
+   {
+    "switch": "body",
+    "show": "response",
+    "node": "B4",
+    "title": "how low it reaches",
+    "note": "gain at Q4's base, ESSENCE at noon"
+   },
+   {
+    "knob": "ATT",
+    "at": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "show": "harmonics",
+    "title": "which harmonic leads",
+    "note": "normal pick, 2.2 V at 0 to 3.1 V at 10"
+   },
+   {
+    "knob": "INF",
+    "at": [
+     0,
+     2.5,
+     5,
+     7.5,
+     10
+    ],
+    "by": "shelf",
+    "show": "hold",
+    "title": "how long it holds",
+    "note": "how far the string can fade before the output drops by half"
+   },
+   {
+    "knob": "INF",
+    "at": [
+     0,
+     3.5,
+     6.5,
+     10
+    ],
+    "show": "scope",
+    "title": "how the wave bends",
+    "note": "normal pick, by dial"
+   },
+   {
+    "switch": "shelf",
+    "show": "scope",
+    "title": "round or square",
+    "note": "normal pick"
+   },
+   {
+    "knob": "REST",
+    "at": [
+     0,
+     2.5,
+     5,
+     7.5,
+     10
+    ],
+    "show": "change",
+    "title": "bass, after the fuzz",
+    "note": "change from flat, by dial"
+   },
+   {
+    "knob": "MOT",
+    "at": [
+     0,
+     2.5,
+     5,
+     7.5,
+     10
+    ],
+    "show": "change",
+    "title": "treble, after the fuzz",
+    "note": "change from flat, by dial"
+   },
+   {
+    "switch": "fold",
+    "show": "scope",
+    "title": "INFLEXION full left, both ways",
+    "note": "normal pick; at noon the two are the same"
+   },
+   {
+    "switch": "sag",
+    "show": "pluck",
+    "amp": 0.4,
+    "title": "the same string, dug in",
+    "note": "against its first 40 ms"
+   },
+   {
+    "switch": "body",
+    "show": "pluck",
+    "amp": 0.4,
+    "title": "dug in, does it stay hard?",
+    "note": "SPEED at MID, against its first 40 ms"
+   }
+  ],
+  "notes": [
+   "A normal pick is 0.2 Vpp on the open G, soft is a tenth of that, dug in is three times. \"Holds a note\" is how long a plucked A string takes to fall 20 dB below its loudest moment. All voices have SUBSTANCE at 5.",
+   "Strange Master is its up voice with ATTRIBUTE flat. The model has no noise, no amp, no speaker and no switch clicks."
+  ]
+ }
+}

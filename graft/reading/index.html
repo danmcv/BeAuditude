@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cyberontocurationism</title>
+<meta name="claude:search" content="An interactive reading graph of philosophers and theorists (Deleuze, Simondon, Bergson, Spinoza, Bateson, McLuhan, Marcuse, Shannon and others) with typed, signed links between them and a layer showing what each lends to a knowledge-graph tool design. Switch between a force graph of thinkers, an inverted graph of themes with computed versus claimed links, a timeline of battle lines, and a drag-and-drop contention face-off. Like a concept map, citation graph or argument map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,650&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#101214);--ink:light-dark(#141414,#ecebe8);--mute:light-dark(#5d5d5d,#a3a29d);
+--line:light-dark(#e4e2dd,#2a2d31);--soft:light-dark(#f3f2ee,#1a1d20);--card:light-dark(#ffffff,#16191c);
+--plus:light-dark(#1747c8,#7ea4ff);--minus:light-dark(#d4300f,#ff7a5c);--res:light-dark(#0d7680,#52c6cc);
+--meta:light-dark(#141414,#ecebe8);--hl:light-dark(#ffe9a8,#4a3b0c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{padding:20px max(3vw,16px) 6px;display:flex;flex-wrap:wrap;gap:6px 28px;align-items:end}
+h1{font:650 clamp(30px,4vw,44px)/1.05 Newsreader,Georgia,serif;margin:0;letter-spacing:-.01em}
+header p{margin:0;max-width:62ch;color:var(--mute);font-size:15px}
+nav{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px max(3vw,16px);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:12px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,.card:focus-visible{outline:2px solid var(--plus);outline-offset:2px}
+.tabs button{padding:0 14px;height:40px;border-radius:9px;font-weight:500;font-size:15px}
+.tabs button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px #0002}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:flex;align-items:center;gap:7px;height:36px;padding:0 11px;border:1px solid var(--line);border-radius:99px;font-size:14px}
+.chip[aria-pressed=false]{opacity:.4}
+.chip svg{width:22px;height:10px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
+#stage{position:relative;height:clamp(480px,calc(100vh - 170px),900px);border-right:1px solid var(--line);overflow:hidden}
+#svg{width:100%;height:100%;display:block;touch-action:none}
+aside{padding:18px 20px 28px;overflow:auto;max-height:clamp(480px,calc(100vh - 170px),900px)}
+aside h2{font:650 26px/1.1 Newsreader,Georgia,serif;margin:0 0 2px}
+aside h3{font-size:13px;font-weight:600;color:var(--mute);margin:18px 0 6px}
+aside p{margin:6px 0;font-size:15px}
+.yrs{color:var(--mute);font-size:14px}
+.tag{display:inline-flex;align-items:center;height:30px;padding:0 10px;margin:3px 4px 0 0;border-radius:8px;background:var(--soft);font-size:13.5px}
+button.tag:hover{background:var(--hl)}
+.why{border-left:3px solid var(--ink);padding-left:12px}
+ul.lk{list-style:none;margin:0;padding:0}
+ul.lk li{padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+ul.lk button{text-align:left;width:100%}
+.sg{display:inline-block;width:22px;font-weight:700}
+.p{color:var(--plus)}.m{color:var(--minus)}.r{color:var(--res)}
+.ghostnote{font-size:14px;background:var(--soft);padding:8px 10px;border-radius:8px}
+.big{font:650 34px/1 Newsreader,Georgia,serif}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.stats div{background:var(--soft);border-radius:10px;padding:10px}
+.stats span{display:block;font-size:13px;color:var(--mute)}
+.mini{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin:12px 0}
+.mini b{font:650 20px/1.1 Newsreader,Georgia,serif}
+.mini b:last-child{text-align:right}
+.blk{border:2px solid currentColor;border-radius:8px;padding:6px 9px;font-size:12.5px;font-weight:600;text-align:center;line-height:1.25}
+/* svg */
+.lk-l{stroke-linecap:round;fill:none}
+.borrows,.extends,.coauthor{stroke:var(--plus)}
+.interprets{stroke:var(--plus);stroke-dasharray:1 5}
+.critiques{stroke:var(--minus)}
+.resonates{stroke:var(--res);stroke-dasharray:6 5}
+.meta{stroke:var(--meta);stroke-dasharray:2 4;opacity:.55}
+.hit{stroke:transparent;stroke-width:14;cursor:pointer}
+.nd{cursor:pointer}
+.nd circle{fill:var(--card);stroke:var(--ink);stroke-width:1.6}
+.nd.g circle{stroke-dasharray:3 3;stroke:var(--mute);fill:var(--bg)}
+.nd.mech rect{fill:var(--ink)}
+.nd.sel circle{fill:var(--hl);stroke-width:2.6}
+.nd.th circle{fill:var(--soft);stroke:var(--ink)}
+.lbl{font:600 13px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.nd.g .lbl{fill:var(--mute);font-weight:500;font-style:italic}
+.mech .lbl{font-weight:500;font-size:12px}
+.dim{opacity:.12}
+.lit circle{fill:var(--hl)}
+.cl{font:600 12px Inter,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.mis{fill:var(--minus)}
+.axis{stroke:var(--line)}.tick{font:12px Inter,sans-serif;fill:var(--mute)}
+.cap{position:absolute;left:14px;bottom:10px;font-size:13px;color:var(--mute);max-width:70%;pointer-events:none}
+/* contention face-off */
+#face{display:none;height:100%;overflow:auto;padding:16px max(2vw,14px) 24px}
+.cpick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.cpick button{height:40px;padding:0 13px;border-radius:10px;border:1px solid var(--line);font-size:14.5px}
+.cpick button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fo{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,220px) minmax(0,1fr);gap:14px;align-items:stretch}
+.side{border:2px solid var(--line);border-radius:14px;padding:10px;min-height:190px;transition:background .15s}
+.side.over,.pool.over{background:var(--hl)}
+.side h4{margin:0 0 8px;font:650 19px/1.15 Newsreader,Georgia,serif}
+.side.A h4{color:var(--plus)}.side.B h4{color:var(--minus)}
+.core{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px}
+.block{width:100%;border:2.5px solid var(--ink);border-radius:12px;background:var(--card);display:grid;grid-template-rows:auto 1fr auto;text-align:center;transition:transform .45s cubic-bezier(.3,.7,.2,1)}
+.block.flip{transform:rotate(180deg)}
+.block .pole{font-size:12.5px;font-weight:600;padding:6px}
+.block .pole.a{background:var(--plus);color:var(--bg);border-radius:9px 9px 0 0}
+.block .pole.b{background:var(--minus);color:var(--bg);border-radius:0 0 9px 9px}
+.block .q{font:650 17px/1.2 Newsreader,Georgia,serif;padding:12px 8px}
+.core button,.ghost-btn{height:40px;padding:0 14px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+.implied{font-size:13.5px;color:var(--mute);text-align:center}
+.implied b{color:var(--minus);font-size:18px}
+.pool{margin-top:16px;border:2px dashed var(--line);border-radius:14px;padding:10px}
+.pool h4{margin:0 0 8px;font-size:14px;font-weight:600;color:var(--mute)}
+.cards{display:flex;flex-wrap:wrap;gap:6px}
+.card{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 0 0 11px;min-height:44px;cursor:grab;font-weight:500;font-size:14.5px}
+.card .nm{padding-right:6px}
+.card button{width:36px;height:42px;color:var(--mute);font-size:13px;font-weight:600}
+.card button:hover{color:var(--ink)}
+@media (max-width:900px){main{grid-template-columns:minmax(0,1fr)}#stage{border-right:0;border-bottom:1px solid var(--line);height:clamp(440px,72vh,700px)}aside{max-height:none}}
+@media (max-width:600px){.fo{grid-template-columns:minmax(0,1fr)}.core{order:-1}.block.flip{transform:rotate(180deg)}}
+@media (prefers-reduced-motion:reduce){.block{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Cyberontocurationism</h1>
+<p>The thinkers behind the project, how they borrow from and fight each other, and what each lends the design. Links are readings drafted in conversation: claims to keep, flip or delete.</p>
+</header>
+<nav>
+<div class="tabs" role="group" aria-label="Perspective">
+<button id="v-thinkers" aria-pressed="true">Thinkers</button>
+<button id="v-themes" aria-pressed="false">Themes</button>
+<button id="v-time" aria-pressed="false">Timeline</button>
+<button id="v-cont" aria-pressed="false">Contentions</button>
+</div>
+<div class="chips" id="chips"></div>
+</nav>
+<main>
+<section id="stage">
+<svg id="svg" aria-label="Graph"></svg>
+<div id="face"></div>
+<div class="cap" id="cap"></div>
+</section>
+<aside id="panel" aria-live="polite"></aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+{
+const T=[
+{id:'spinoza',n:'Spinoza',y:[1632,1677],k:'t',th:['affect','relation','emerge'],rel:2,m:['joy'],
+ idea:'One substance expressed in infinite modes. A thing is what it can do: its power to affect and be affected. Joyful affects raise that power, sad ones lower it.',
+ why:'Signed links read as affects between papers. And a design rule: a backlog breeds guilt, a sad affect, so the tool should only add to your power to act.'},
+{id:'leibniz',n:'Leibniz',y:[1646,1716],k:'g',th:['identity','difference'],rel:1,m:[],
+ idea:'Identity of indiscernibles: two things sharing every property are one thing.',
+ why:'Both Deleuze (The Fold) and Frege draw on him, so he sits just outside your list.'},
+{id:'hegel',n:'Hegel',y:[1770,1831],k:'g',th:['relation','negation','identity'],rel:1,m:['sides'],
+ idea:'Dialectic: contradiction drives the movement of concepts and of history.',
+ why:'Marx and Marcuse build on him; Deleuze writes against him. The hub of a fight your list surrounds without naming.'},
+{id:'marx',n:'Marx',y:[1818,1883],k:'t',th:['relation','negation'],rel:2,m:['sides','labour'],
+ idea:'Concepts as moments of a moving whole; contradiction as the engine of change; machines as dead labour working beside living labour.',
+ why:'Contentions are contradictions that move a field. Automating the custodial upkeep raises his question: whose labour does the machine store and serve?'},
+{id:'nietzsche',n:'Nietzsche',y:[1844,1900],k:'g',th:['difference','affect','order'],rel:1,m:[],
+ idea:'Genealogy, affirmation, the will to power; values have histories.',
+ why:'Deleuze and Foucault both lean on him heavily.'},
+{id:'frege',n:'Frege',y:[1848,1925],k:'t',th:['formal','identity'],rel:1,m:['typed'],
+ idea:'Sense and reference; a formal concept-script that forces meaning into logical shape. The morning star and the evening star are one object.',
+ why:'His identity puzzle is the entity-linking problem in your 2015 folder. A small, typed link vocabulary is the Fregean part of the design: precision used sparingly.'},
+{id:'bergson',n:'Bergson',y:[1859,1941],k:'t',th:['time','difference','emerge'],rel:2,m:['clocks','prob'],
+ idea:'Duration (lived time) against clock time, which is time laid out as space. The whole past coexists in memory and presses on the present.',
+ why:'Publication date is spatialised time; the date you read something is your duration. The library is a memory cone: old readings never leave, new ones reactivate them.'},
+{id:'innis',n:'Innis',y:[1894,1952],k:'g',th:['media','time'],rel:1,m:['clocks'],
+ idea:'Time-binding media (stone, parchment) built to last; space-binding media (paper, electric) built to spread.',
+ why:'McLuhan built on him. Themes that last decades need time-binding; a link that spreads across the graph at once is space-binding.'},
+{id:'wiener',n:'Wiener',y:[1894,1964],k:'g',th:['cyber','info'],rel:1,m:['loops'],
+ idea:'Cybernetics: control and communication in the animal and the machine, through feedback.',
+ why:'The cyber in the name. Bateson took part in the same cybernetics meetings.'},
+{id:'weaver',n:'Weaver',y:[1894,1978],k:'g',th:['info','formal'],rel:1,m:['typed'],
+ idea:'Three levels of communication: technical (does the signal arrive?), semantic (does the meaning?), effectiveness (does it change behaviour?).',
+ why:'Shows exactly what Shannon left out, and where this tool works: levels two and three.'},
+{id:'marcuse',n:'Marcuse',y:[1898,1979],k:'t',th:['negation','order'],rel:2,m:['enc'],
+ idea:'One-dimensional thought: advanced technological society absorbs its own opposition and loses the critical negative, the sense that things could be otherwise.',
+ why:'Similarity recommenders are one-dimensional. Minus links, contentions with sides and encounter-first suggestions keep the negative alive.'},
+{id:'bateson',n:'Bateson',y:[1904,1980],k:'t',th:['info','cyber','difference'],rel:3,m:['disp','loops'],
+ idea:'Information is a difference that makes a difference. Mind is a system of feedback loops running through body, tools and world. Double description: two views give depth.',
+ why:'A link is a difference that makes a difference. Reader plus tool is one mind in his sense, and your Figure 2 feedback loops are Batesonian.'},
+{id:'mcluhan',n:'McLuhan',y:[1911,1980],k:'t',th:['media','cyber'],rel:3,m:['cool','inv'],
+ idea:'The medium is the message. Print made visual, linear space; the electric age restores acoustic space, all at once and centred everywhere. Cool media demand participation.',
+ why:'A list-based reference manager makes linear thought; a graph makes relational thought. Bare links and optional fields make the tool a cool medium you fill in.'},
+{id:'shannon',n:'Shannon',y:[1916,2001],k:'t',th:['info','formal'],rel:2,m:['typed'],
+ idea:'Information as a measure of selection among possible messages. Meaning is set aside on purpose as irrelevant to the engineering problem.',
+ why:'Engineering brilliance, and the foil: the tool works in Bateson\'s and Simondon\'s sense of information, not his.'},
+{id:'simondon',n:'Simondon',y:[1924,1989],k:'t',th:['emerge','info','cyber'],rel:3,m:['disp','loops'],
+ idea:'Individuation from a tense, metastable field. Disparation: two mismatched images resolve into depth, as in binocular vision. The human lives among machines as their coordinator.',
+ why:'Themes individuate out of loose links. Authored versus emergent theme links is disparation: their mismatch gives depth.'},
+{id:'deleuze',n:'Deleuze',y:[1925,1995],k:'t',th:['difference','emerge','time','affect'],rel:3,m:['inv','sides','prob','enc'],
+ idea:'Difference in itself, before identity. The rhizome against the tree. A history of philosophy as battle lines; concepts defined by their problems; thought begins in an encounter, not recognition.',
+ why:'The project\'s backbone: no fixed root, contentions with sides, problem nodes, suggestions aimed at encounters.'},
+{id:'guattari',n:'Guattari',y:[1930,1992],k:'t',th:['emerge','order'],rel:2,m:['inv'],
+ idea:'Machinic assemblages, transversality: connections that cut across hierarchies.',
+ why:'Co-author of the rhizome. Transversal links between distant fields are the resonates link type.'},
+{id:'foucault',n:'Foucault',y:[1926,1984],k:'t',th:['order','affect'],rel:2,m:['owner'],
+ idea:'The order of things: every classification carries power, and each era has its own ground of what can be known.',
+ why:'Whoever sorts knowledge holds power over it. The tool hands the sorting back to the reader.'},
+{id:'derrida',n:'Derrida',y:[1930,2004],k:'t',th:['difference','media'],rel:2,m:['hist'],
+ idea:'Différance: meaning arises from differences between signs and is always deferred, never fully present.',
+ why:'A paper\'s meaning lives in its links and shifts as you add more. That is why every link keeps a history.'},
+{id:'harvey',n:'Harvey',y:[1935,null],k:'t',th:['relation','negation'],rel:2,m:['labour','sides'],
+ idea:'Reading Capital relationally: concepts as moments of a whole in motion, held together by contradictions.',
+ why:'The relational method behind many-to-many themes, and the labour question behind automating upkeep.'},
+{id:'roderick',n:'Roderick',y:[1949,2002],k:'t',th:['negation','order'],rel:1,m:[],
+ idea:'Lecture courses that carried critical theory and 60s post-structuralism to a general audience.',
+ why:'A doorway node: the lecturer who connected Marcuse, Foucault, Derrida and Deleuze for you.'}
+];
+const L=[
+['deleuze','spinoza','borrows',3,'Two books on Spinoza; immanence and affect come from here.'],
+['deleuze','bergson','borrows',3,'Bergsonism (1966): duration, the virtual, the method of problems.'],
+['deleuze','simondon','borrows',2,'Individuation and the preindividual field run through Difference and Repetition.'],
+['deleuze','nietzsche','borrows',3,'Nietzsche and Philosophy (1962): affirmation over negation.'],
+['deleuze','leibniz','borrows',2,'The Fold (1988).'],
+['deleuze','hegel','critiques',3,'Against dialectics: difference is not contradiction.'],
+['deleuze','guattari','coauthor',3,'Anti-Oedipus, A Thousand Plateaus, What Is Philosophy?'],
+['deleuze','bateson','borrows',1,'The "plateau" of A Thousand Plateaus is Bateson\'s term.'],
+['deleuze','foucault','interprets',2,'Foucault (1986); the two were allies.'],
+['deleuze','derrida','resonates',1,'Two philosophies of difference, rarely in dialogue.'],
+['deleuze','mcluhan','resonates',1,'Mosaic and probe; simultaneity over sequence.','session'],
+['derrida','foucault','critiques',2,'Derrida\'s 1963 critique of the History of Madness; Foucault replied sharply in 1972.'],
+['foucault','nietzsche','borrows',2,'Genealogy as method.'],
+['marx','hegel','borrows',3,'Keeps the dialectic and turns it right side up.'],
+['marcuse','hegel','borrows',2,'Reason and Revolution (1941).'],
+['marcuse','marx','borrows',3,'A critical theory of advanced industrial society.'],
+['harvey','marx','interprets',3,'Years of lecture courses reading Capital.'],
+['roderick','marcuse','interprets',2,'Lectures on critical theory.'],
+['roderick','foucault','interprets',2,'Lectures on 60s post-structuralism.'],
+['roderick','derrida','interprets',2,'Lectures on 60s post-structuralism.'],
+['roderick','deleuze','interprets',1,'Lectures on 60s post-structuralism.'],
+['marcuse','mcluhan','resonates',1,'Both diagnose electric-age flattening: Marcuse as critic, McLuhan as ambivalent prober.','session'],
+['mcluhan','innis','borrows',3,'Carries Innis\'s bias of communication into media theory.'],
+['mcluhan','bateson','resonates',1,'Media as extensions of the nervous system; mind as a feedback ecology.','session'],
+['bateson','wiener','borrows',2,'The Macy conferences on cybernetics.'],
+['bateson','shannon','borrows',2,'Takes information theory, then redefines information as a difference that makes a difference.'],
+['simondon','shannon','critiques',2,'Information as the resolution of tension, not a quantity of signal.'],
+['simondon','bateson','resonates',2,'Disparation and double description: both explain depth through binocular vision.','session'],
+['weaver','shannon','extends',3,'Recasts the theory into technical, semantic and effectiveness levels.'],
+['wiener','shannon','resonates',2,'Parallel theories of information, both 1948.'],
+['frege','leibniz','borrows',1,'Uses Leibniz\'s definition of identity in the Foundations of Arithmetic.'],
+['shannon','frege','resonates',1,'Your link: a forced, formal method for prescribing meaning.','you']
+].map(([a,b,mo,w,note,by])=>({a,b,mo,w,note,by}));
+const TH={difference:'Difference',identity:'Identity',emerge:'Emergence',time:'Time and memory',affect:'Affect and power',relation:'Relation and dialectic',negation:'Negation and critique',info:'Information',media:'Media and form',cyber:'Feedback',order:'Classification and power',formal:'Formal meaning'};
+const M={inv:'Invertible perspectives',sides:'Contentions with sides',prob:'Problem nodes',enc:'Encounter-first suggestions',disp:'Authored vs emergent links',clocks:'Two clocks',joy:'No-backlog design',loops:'Mixed-initiative loops',cool:'Cool, low-friction medium',typed:'Typed link vocabulary',hist:'Link histories',owner:'Reader owns the sorting',labour:'Machine does the upkeep'};
+const AUTH=[
+{a:'info',b:'difference',s:1,note:'Information is a difference that makes a difference.'},
+{a:'negation',b:'media',s:-1,note:'Media flatten the negative.'},
+{a:'formal',b:'difference',s:-1,note:'Formal meaning suppresses difference.'},
+{a:'time',b:'media',s:1,note:'Media bind time.'}
+];
+const C=[
+{id:'info',q:'What is information?',poles:['Quantity of signal','A difference that makes a difference'],A:['shannon','weaver','wiener'],B:['bateson','simondon'],th:['info','cyber','formal']},
+{id:'tech',q:'Is technology a neutral tool?',poles:['Domination and flattening','Extension and coexistence'],A:['marcuse'],B:['mcluhan','simondon'],th:['media','cyber','negation']},
+{id:'id',q:'Which comes first, identity or difference?',poles:['Identity first','Difference first'],A:['leibniz','hegel','frege'],B:['deleuze','derrida','bateson'],th:['difference','identity']}
+];
+const MODES=[['borrows','borrows from','+'],['extends','extends','+'],['coauthor','writes with','+'],['interprets','interprets','+'],['critiques','critiques','−'],['resonates','resonates with','~']];
+const VERB=Object.fromEntries(MODES.map(m=>[m[0],m[1]]));
+const ST=mo=>mo==='critiques'?-1:mo==='resonates'?0:1;
+const byId=Object.fromEntries(T.map(t=>[t.id,t]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={view:'thinkers',modes:new Set(MODES.map(m=>m[0])),proj:false,ghost:true,sel:null,hl:null,c:'info',flip:{},place:{}};
+C.forEach(c=>S.place[c.id]={A:[...c.A],B:[...c.B]});
+const svg=d3.select('#svg'),stage=document.getElementById('stage'),panel=document.getElementById('panel'),face=document.getElementById('face'),cap=document.getElementById('cap');
+let sim=null;
+
+const chipsEl=document.getElementById('chips');
+const sample=mo=>`<svg viewBox="0 0 22 10"><line x1="1" y1="5" x2="21" y2="5" class="lk-l ${mo}" stroke-width="2.4"/></svg>`;
+function drawChips(){
+ chipsEl.innerHTML=MODES.map(m=>`<button class="chip" data-mo="${m[0]}" aria-pressed="${S.modes.has(m[0])}">${sample(m[0])}${m[1]}</button>`).join('')
+  +`<button class="chip" id="c-proj" aria-pressed="${S.proj}">${sample('meta')}what it lends the project</button>`
+  +`<button class="chip" id="c-ghost" aria-pressed="${S.ghost}"><svg viewBox="0 0 22 10"><circle cx="11" cy="5" r="4" fill="none" stroke="currentColor" stroke-dasharray="2 2"/></svg>dark zone</button>`;
+}
+chipsEl.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.mo){S.modes.has(b.dataset.mo)?S.modes.delete(b.dataset.mo):S.modes.add(b.dataset.mo)}
+ else if(b.id==='c-proj')S.proj=!S.proj;
+ else if(b.id==='c-ghost')S.ghost=!S.ghost;
+ drawChips();render();
+});
+
+const visibleT=()=>T.filter(t=>S.ghost||t.k!=='g');
+const activeL=()=>{const ids=new Set(visibleT().map(t=>t.id));return L.filter(l=>S.modes.has(l.mo)&&ids.has(l.a)&&ids.has(l.b))};
+
+function size(){return [stage.clientWidth,stage.clientHeight]}
+function base(){
+ if(sim)sim.stop();
+ svg.selectAll('*').remove();
+ const g=svg.append('g');
+ svg.call(d3.zoom().scaleExtent([.35,3]).on('zoom',e=>g.attr('transform',e.transform))).on('dblclick.zoom',null);
+ svg.on('click',e=>{if(e.target===svg.node()){S.sel=null;S.hl=null;render()}});
+ return g;
+}
+function dragger(){
+ return d3.drag().on('start',(e,d)=>{if(!e.active)sim.alphaTarget(.25).restart();d.fx=d.x;d.fy=d.y})
+ .on('drag',(e,d)=>{d.fx=e.x;d.fy=e.y}).on('end',(e,d)=>{if(!e.active)sim.alphaTarget(0);d.fx=null;d.fy=null});
+}
+const R=d=>d.type==='m'?7:8+d.rel*3.6;
+
+function thinkers(){
+ const [W,H]=size(),g=base();
+ let ns=visibleT().map(t=>({...t,type:'t'}));
+ const ls=activeL().map(l=>({...l,source:l.a,target:l.b,type:'l'}));
+ if(S.proj){const used=new Set();ns.forEach(n=>n.m.forEach(m=>{used.add(m);ls.push({source:n.id,target:'m:'+m,type:'meta',a:n.id,mk:m})}));ns=ns.concat([...used].map(m=>({id:'m:'+m,n:M[m],type:'m',mk:m})))}
+ const nb={};ls.forEach(l=>{const a=l.source,b=l.target;(nb[a]??=new Set).add(b);(nb[b]??=new Set).add(a)});
+ const lines=g.append('g').selectAll('line').data(ls).join('line').attr('class',d=>'lk-l '+(d.type==='meta'?'meta':d.mo)).attr('stroke-width',d=>d.type==='meta'?1.3:.9+d.w*.95);
+ const hits=g.append('g').selectAll('line').data(ls.filter(l=>l.type==='l')).join('line').attr('class','hit').on('click',(e,d)=>{e.stopPropagation();S.sel={k:'l',l:d};mark();showLink(d)});
+ const nodes=g.append('g').selectAll('g').data(ns,d=>d.id).join('g').attr('class',d=>'nd'+(d.type==='m'?' mech':'')+(d.k==='g'?' g':'')).call(dragger())
+  .on('click',(e,d)=>{e.stopPropagation();if(d.type==='m'){showMech(d.mk);return}S.sel={k:'t',id:d.id};S.hl=null;mark();showThinker(d.id)})
+  .on('mouseenter',(e,d)=>{const s=nb[d.id]||new Set();nodes.classed('dim',n=>n.id!==d.id&&!s.has(n.id));lines.classed('dim',l=>(l.source.id??l.source)!==d.id&&(l.target.id??l.target)!==d.id)})
+  .on('mouseleave',()=>{nodes.classed('dim',false);lines.classed('dim',false);mark()});
+ nodes.filter(d=>d.type!=='m').append('circle').attr('r',R);
+ nodes.filter(d=>d.type==='m').append('rect').attr('x',-6).attr('y',-6).attr('width',12).attr('height',12).attr('transform','rotate(45)');
+ nodes.append('text').attr('class','lbl').attr('text-anchor','middle').attr('dy',d=>R(d)+15).text(d=>d.n);
+ function mark(){
+  const hl=S.hl;
+  nodes.classed('sel',d=>S.sel?.k==='t'&&S.sel.id===d.id).classed('lit',d=>hl&&d.th?.includes(hl)).classed('dim',d=>hl&&d.type!=='m'&&!d.th?.includes(hl));
+  lines.classed('dim',d=>hl?true:false).attr('stroke-opacity',d=>S.sel?.k==='l'&&S.sel.l.a===d.a&&S.sel.l.b===d.b?1:null).classed('sel',false);
+  if(S.sel?.k==='l')lines.classed('dim',d=>!(d.a===S.sel.l.a&&d.b===S.sel.l.b));
+ }
+ S.mark=mark;
+ sim=d3.forceSimulation(ns).force('link',d3.forceLink(ls).id(d=>d.id).distance(d=>d.type==='meta'?70:95).strength(d=>d.type==='meta'?.35:.5))
+  .force('charge',d3.forceManyBody().strength(d=>d.type==='m'?-160:-420)).force('center',d3.forceCenter(W/2,H/2))
+  .force('x',d3.forceX(W/2).strength(.04)).force('y',d3.forceY(H/2).strength(.06)).force('col',d3.forceCollide(d=>R(d)+20))
+  .on('tick',()=>{lines.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y).attr('x2',d=>d.target.x).attr('y2',d=>d.target.y);hits.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y).attr('x2',d=>d.target.x).attr('y2',d=>d.target.y);nodes.attr('transform',d=>`translate(${d.x},${d.y})`)});
+ mark();
+ cap.textContent='Size = weight in the project. Dashed outline = dark zone: thinkers your list keeps citing but never names. Drag to arrange, scroll to zoom.';
+}
+
+function emergent(){
+ const acc={};
+ activeL().forEach(l=>{const a=byId[l.a],b=byId[l.b],s=(ST(l.mo)||.5)*l.w;
+  a.th.forEach(x=>b.th.forEach(y=>{if(x===y)return;const k=[x,y].sort().join('|');const o=acc[k]??={a:k.split('|')[0],b:k.split('|')[1],sum:0,n:0,ex:[]};o.sum+=s;o.n++;o.ex.push(l)}))});
+ return Object.values(acc);
+}
+function themes(){
+ const [W,H]=size(),g=base();
+ const vt=visibleT();
+ const ns=Object.keys(TH).map(k=>({id:k,n:TH[k],count:vt.filter(t=>t.th.includes(k)).length}));
+ const all=emergent(),em=all.filter(e=>e.n>=2||Math.abs(e.sum)>=3).map(e=>({...e,source:e.a,target:e.b}));
+ const au=AUTH.map(a=>{const e=all.find(x=>(x.a===a.a&&x.b===a.b)||(x.a===a.b&&x.b===a.a));return {...a,em:e,mis:e?Math.sign(e.sum)!==a.s:false}});
+ const rr=d=>12+d.count*3.2;
+ const lines=g.append('g').selectAll('line').data(em).join('line').attr('class',d=>'lk-l '+(d.sum<0?'critiques':'borrows')).attr('stroke-width',d=>Math.min(1+Math.abs(d.sum)*.7,11)).attr('stroke-opacity',.55)
+  .on('click',(e,d)=>{e.stopPropagation();showEmergent(d)}).style('cursor','pointer');
+ const arcs=g.append('g').selectAll('path').data(au).join('path').attr('class',d=>'lk-l '+(d.s<0?'critiques':'borrows')).attr('stroke-width',2.4).attr('stroke-dasharray','10 4');
+ const al=g.append('g').selectAll('text').data(au).join('text').attr('class',d=>'cl'+(d.mis?' mis':'')).attr('text-anchor','middle').text(d=>(d.s>0?'+ ':'− ')+'your claim'+(d.mis?' · mismatch':''));
+ const nodes=g.append('g').selectAll('g').data(ns).join('g').attr('class','nd th').call(dragger())
+  .on('click',(e,d)=>{e.stopPropagation();S.hl=d.id;showTheme(d.id);nodes.classed('sel',n=>n.id===d.id)});
+ nodes.append('circle').attr('r',rr);
+ nodes.append('text').attr('class','lbl').attr('text-anchor','middle').attr('dy',d=>rr(d)+16).text(d=>d.n);
+ nodes.append('text').attr('class','lbl').attr('text-anchor','middle').attr('dy',5).text(d=>d.count);
+ nodes.classed('sel',d=>d.id===S.hl);
+ const amap=Object.fromEntries(ns.map(n=>[n.id,n]));
+ sim=d3.forceSimulation(ns).force('link',d3.forceLink(em).id(d=>d.id).distance(150).strength(d=>.05+Math.min(d.n,6)*.03))
+  .force('charge',d3.forceManyBody().strength(-700)).force('center',d3.forceCenter(W/2,H/2)).force('col',d3.forceCollide(d=>rr(d)+28))
+  .force('x',d3.forceX(W/2).strength(.05)).force('y',d3.forceY(H/2).strength(.07))
+  .on('tick',()=>{
+   lines.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y).attr('x2',d=>d.target.x).attr('y2',d=>d.target.y);
+   const cp=d=>{const a=amap[d.a],b=amap[d.b],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1;return [a,b,mx-dy/L*55,my+dx/L*55]};
+   arcs.attr('d',d=>{const [a,b,cx,cy]=cp(d);return `M${a.x},${a.y}Q${cx},${cy} ${b.x},${b.y}`});
+   al.attr('x',d=>{const [a,b,cx]=cp(d);return (a.x+2*cx+b.x)/4}).attr('y',d=>{const [a,b,,cy]=cp(d);return (a.y+2*cy+b.y)/4});
+   nodes.attr('transform',d=>`translate(${d.x},${d.y})`)});
+ cap.textContent='Inverted: themes contain thinkers. Solid lines are emergent, summed from thinker links (faint pairs hidden; the side panel lists all). Curved dashed lines are your claims; a mismatch means the two disagree.';
+}
+
+function timeline(){
+ const [W,H]=size(),g=base();
+ const vt=visibleT().slice().sort((a,b)=>a.y[0]-b.y[0]);
+ const iw=W-88,x=d3.scaleLinear([1620,1780,1880,1960],[44,44+iw*.16,44+iw*.34,W-44]);const by=H*.56;
+ let last=-99;const px={};vt.forEach(t=>{let v=x(t.y[0]);if(v-last<18)v=last+18;px[t.id]=v;last=v});
+ g.append('line').attr('class','axis').attr('x1',30).attr('x2',W-30).attr('y1',by).attr('y2',by).attr('stroke-width',1.5);
+ [1650,1750,1850,1900,1925,1950].forEach(yr=>{g.append('text').attr('class','tick').attr('x',x(yr)).attr('y',H-14).attr('text-anchor','middle').text(yr);g.append('line').attr('class','axis').attr('x1',x(yr)).attr('x2',x(yr)).attr('y1',H-34).attr('y2',H-28)});
+ const ls=activeL();
+ g.append('g').selectAll('path').data(ls).join('path').attr('class',d=>'lk-l '+d.mo).attr('stroke-width',d=>.8+d.w*.8).attr('stroke-opacity',.75)
+  .attr('d',d=>{let a=px[d.a],b=px[d.b];if(a>b)[a,b]=[b,a];const rx=(b-a)/2,down=ST(d.mo)<0,ry=Math.min(rx*.9,down?by*.32:by*.85);return `M${a},${by}A${rx},${ry} 0 0 ${down?0:1} ${b},${by}`})
+  .style('cursor','pointer').on('click',(e,d)=>{e.stopPropagation();showLink(d)});
+ const nodes=g.append('g').selectAll('g').data(vt).join('g').attr('class',d=>'nd'+(d.k==='g'?' g':'')+(S.sel?.id===d.id?' sel':'')).attr('transform',d=>`translate(${px[d.id]},${by})`)
+  .on('click',(e,d)=>{e.stopPropagation();S.sel={k:'t',id:d.id};nodes.classed('sel',n=>n.id===d.id);showThinker(d.id)});
+ nodes.append('circle').attr('r',d=>4+d.rel*1.8);
+ nodes.append('text').attr('class','lbl').attr('transform','translate(4,14) rotate(55)').text(d=>`${d.n} ${d.y[0]}`);
+ cap.textContent='Battle lines through time, by birth year (the scale stretches after 1880). Agreement arcs over the line, critique hangs under it. Your own reading clock (2015–16 for most of these) would sit beside this one.';
+}
+
+function contention(){
+ const c=C.find(x=>x.id===S.c),pl=S.place[c.id],fl=!!S.flip[c.id];
+ const placed=new Set([...pl.A,...pl.B]);
+ const pool=visibleT().filter(t=>!placed.has(t.id)&&t.th.some(h=>c.th.includes(h)));
+ const card=(id,where)=>{const t=byId[id];return `<div class="card" draggable="true" tabindex="0" data-id="${id}"><span class="nm">${esc(t.n)}</span>${where==='pool'?`<button data-to="A" aria-label="Place ${esc(t.n)} on the left side">◀</button><button data-to="B" aria-label="Place ${esc(t.n)} on the right side">▶</button>`:`<button data-to="pool" aria-label="Return ${esc(t.n)} to the pool">✕</button>`}</div>`};
+ const [pa,pb]=fl?[c.poles[1],c.poles[0]]:c.poles;
+ face.innerHTML=`<div class="cpick">${C.map(x=>`<button data-c="${x.id}" aria-pressed="${x.id===c.id}">${esc(x.q)}</button>`).join('')}</div>
+ <div class="fo">
+  <div class="side A" data-side="A"><h4>${esc(pa)}</h4><div class="cards">${pl.A.map(id=>card(id,'A')).join('')}</div></div>
+  <div class="core"><div class="block${fl?' flip':''}"><div class="pole a">${esc(c.poles[0])}</div><div class="q">${esc(c.q)}</div><div class="pole b">${esc(c.poles[1])}</div></div>
+   <button id="flip">Flip 180°</button>
+   <div class="implied"><b>${pl.A.length*pl.B.length}</b> opposition links implied by these sides</div></div>
+  <div class="side B" data-side="B"><h4>${esc(pb)}</h4><div class="cards">${pl.B.map(id=>card(id,'B')).join('')}</div></div>
+ </div>
+ <div class="pool" data-side="pool"><h4>In this contention's themes, not yet placed. Drag onto a side, or use the arrows.</h4><div class="cards">${pool.map(t=>card(t.id,'pool')).join('')||'<span class="yrs">Everyone is placed.</span>'}</div></div>`;
+ cap.textContent='';
+}
+function move(id,to){const pl=S.place[S.c];pl.A=pl.A.filter(x=>x!==id);pl.B=pl.B.filter(x=>x!==id);if(to==='A'||to==='B')pl[to].push(id);contention()}
+face.addEventListener('click',e=>{
+ const b=e.target.closest('button');const cd=e.target.closest('.card');
+ if(b?.dataset.c){S.c=b.dataset.c;contention();return}
+ if(b?.id==='flip'){const pl=S.place[S.c];[pl.A,pl.B]=[pl.B,pl.A];S.flip[S.c]=!S.flip[S.c];contention();return}
+ if(b?.dataset.to&&cd){move(cd.dataset.id,b.dataset.to);return}
+ if(cd)showThinker(cd.dataset.id);
+});
+face.addEventListener('dragstart',e=>{const cd=e.target.closest('.card');if(cd)e.dataTransfer.setData('text/plain',cd.dataset.id)});
+face.addEventListener('dragover',e=>{const z=e.target.closest('[data-side]');if(z){e.preventDefault();z.classList.add('over')}});
+face.addEventListener('dragleave',e=>{const z=e.target.closest('[data-side]');if(z)z.classList.remove('over')});
+face.addEventListener('drop',e=>{const z=e.target.closest('[data-side]');if(!z)return;e.preventDefault();const id=e.dataTransfer.getData('text/plain');if(byId[id])move(id,z.dataset.side)});
+
+/* panel */
+const tag=(k,txt)=>`<button class="tag" data-th="${k}">${esc(txt)}</button>`;
+function linkRow(l,from){const o=l.a===from?l.b:l.a,s=ST(l.mo);const txt=l.a===from?`${VERB[l.mo]} ${byId[o].n}`:`${byId[o].n} ${VERB[l.mo]} ${byId[from].n}`;
+ return `<li><button data-t="${o}"><span class="sg ${s>0?'p':s<0?'m':'r'}">${s>0?'+':s<0?'−':'~'}</span>${esc(txt)}</button></li>`}
+function showThinker(id){
+ const t=byId[id];const ls=L.filter(l=>l.a===id||l.b===id);
+ panel.innerHTML=`<h2>${esc(t.n)}</h2><div class="yrs">${t.y[0]}–${t.y[1]??''}</div>
+ ${t.k==='g'?'<p class="ghostnote">Dark zone: not on your list, but the thinkers on it keep pointing here.</p>':''}
+ <p>${esc(t.idea)}</p>
+ <h3>What it lends the project</h3><p class="why">${esc(t.why)}</p>
+ ${t.m.length?`<div>${t.m.map(m=>`<span class="tag">${esc(M[m])}</span>`).join('')}</div>`:''}
+ <h3>Themes (tap to highlight everyone in one)</h3><div>${t.th.map(k=>tag(k,TH[k])).join('')}</div>
+ <h3>Links</h3><ul class="lk">${ls.map(l=>linkRow(l,id)).join('')}</ul>`;
+}
+function showLink(l){
+ const s=ST(l.mo),a=byId[l.a],b=byId[l.b];
+ panel.innerHTML=`<h3 style="margin-top:0">Face-off</h3><div class="mini"><b>${esc(a.n)}</b><div class="blk ${s>0?'p':s<0?'m':'r'}">${esc(VERB[l.mo])}<br>${s>0?'+':s<0?'−':'~'} ${'●'.repeat(l.w)}</div><b>${esc(b.n)}</b></div>
+ <p>${esc(l.note)}</p><p class="yrs">${l.by==='you'?'Your claim, from this conversation.':l.by==='session'?'Found in this conversation.':'Drafted reading.'}</p>
+ <h3>Either side</h3><div><button class="tag" data-t="${a.id}">${esc(a.n)}</button><button class="tag" data-t="${b.id}">${esc(b.n)}</button></div>`;
+}
+function showTheme(k){
+ const ts=visibleT().filter(t=>t.th.includes(k));
+ const em=emergent().filter(e=>e.a===k||e.b===k).sort((x,y)=>Math.abs(y.sum)-Math.abs(x.sum));
+ const au=AUTH.filter(a=>a.a===k||a.b===k);
+ panel.innerHTML=`<h2>${esc(TH[k])}</h2><div class="yrs">${ts.length} thinkers inside</div>
+ <h3>Inside this theme</h3><div>${ts.map(t=>`<button class="tag" data-t="${t.id}">${esc(t.n)}</button>`).join('')}</div>
+ ${au.length?`<h3>Your claims</h3><ul class="lk">${au.map(a=>{const o=a.a===k?a.b:a.a;const e=em.find(x=>x.a===o||x.b===o);const mis=e&&Math.sign(e.sum)!==a.s;return `<li><span class="sg ${a.s>0?'p':'m'}">${a.s>0?'+':'−'}</span>${esc(TH[o])}: ${esc(a.note)}${mis?` <span class="m">Mismatch: emergent is ${e.sum>0?'+':''}${e.sum.toFixed(1)}.</span>`:''}</li>`}).join('')}</ul>`:''}
+ <h3>Emergent links, summed from thinker links</h3><ul class="lk">${em.map(e=>{const o=e.a===k?e.b:e.a;return `<li><button data-th="${o}"><span class="sg ${e.sum<0?'m':'p'}">${e.sum<0?'−':'+'}</span>${esc(TH[o])} <span class="yrs">${e.sum.toFixed(1)} from ${e.n}</span></button></li>`}).join('')}</ul>`;
+}
+function showEmergent(e){
+ panel.innerHTML=`<h3 style="margin-top:0">Emergent link</h3><div class="mini"><b>${esc(TH[e.a])}</b><div class="blk ${e.sum<0?'m':'p'}">${e.sum>0?'+':''}${e.sum.toFixed(1)}</div><b>${esc(TH[e.b])}</b></div>
+ <p>Summed from ${e.n} thinker-to-thinker links that cross between these two themes. Resonances count half.</p>
+ <h3>Made of</h3><ul class="lk">${e.ex.map(l=>`<li><span class="sg ${ST(l.mo)>0?'p':ST(l.mo)<0?'m':'r'}">${ST(l.mo)>0?'+':ST(l.mo)<0?'−':'~'}</span>${esc(byId[l.a].n)} ${esc(VERB[l.mo])} ${esc(byId[l.b].n)}</li>`).join('')}</ul>`;
+}
+function showMech(m){
+ const ts=T.filter(t=>t.m.includes(m));
+ panel.innerHTML=`<h3 style="margin-top:0">Project mechanism</h3><h2>${esc(M[m])}</h2><h3>Drawn from</h3><ul class="lk">${ts.map(t=>`<li><button data-t="${t.id}"><b>${esc(t.n)}</b><br><span class="yrs">${esc(t.why)}</span></button></li>`).join('')}</ul>`;
+}
+function intro(){
+ const vt=visibleT();
+ panel.innerHTML=`<h2>A reading graph</h2><div class="stats"><div class="big">${vt.filter(t=>t.k!=='g').length}<span>thinkers</span></div><div class="big">${T.filter(t=>t.k==='g').length}<span>in the dark zone</span></div><div class="big">${L.length}<span>links</span></div></div>
+ <p>Tap a thinker for their idea and what it lends the project. Tap a line for a face-off between two thinkers.</p>
+ <p>Switch to <b>Themes</b> to invert the view: themes become the nodes, and their links are summed from the thinker links underneath, next to the claims you would make yourself.</p>
+ <p><b>Contentions</b> sets thinkers on two sides of a question. Every pair across the divide is an implied opposition link, so sorting sides draws links for you.</p>
+ <h3>Most connected</h3><div>${[...vt].sort((a,b)=>L.filter(l=>l.a===b.id||l.b===b.id).length-L.filter(l=>l.a===a.id||l.b===a.id).length).slice(0,6).map(t=>`<button class="tag" data-t="${t.id}">${esc(t.n)}</button>`).join('')}</div>`;
+}
+panel.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.t){S.sel={k:'t',id:b.dataset.t};if(S.view==='thinkers'&&S.mark)S.mark();else if(S.view!=='cont'){S.hl=null;setView('thinkers')}showThinker(b.dataset.t)}
+ if(b.dataset.th){S.hl=b.dataset.th;if(S.view==='thinkers'&&S.mark){S.sel=null;S.mark()}else if(S.view==='themes'){render()}showTheme(b.dataset.th)}
+});
+
+function render(){
+ const c=S.view==='cont';
+ svg.style('display',c?'none':null);face.style.display=c?'block':'none';
+ if(S.view==='thinkers')thinkers();else if(S.view==='themes')themes();else if(S.view==='time')timeline();else{if(sim)sim.stop();contention()}
+ if(!S.sel&&!S.hl)intro();
+}
+function setView(v){S.view=v;['thinkers','themes','time','cont'].forEach(x=>document.getElementById('v-'+x).setAttribute('aria-pressed',x===v));render()}
+['thinkers','themes','time','cont'].forEach(v=>document.getElementById('v-'+v).addEventListener('click',()=>{S.sel=null;S.hl=null;setView(v)}));
+drawChips();
+let lw=0;const ro=new ResizeObserver(()=>{const w=stage.clientWidth;if(Math.abs(w-lw)>40&&S.view!=='cont'){lw=w;render()}});ro.observe(stage);
+render();
+}
+</script>
+</body>
+</html>

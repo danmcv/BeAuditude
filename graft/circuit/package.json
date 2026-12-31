@@ -1,0 +1,3 @@
+{ "name": "open-graft", "version": "0.21.2", "type": "module", "private": true,
+  "description": "A modular workbench joining circuit, signal, process and relational views of one design.",
+  "scripts": { "test": "node test/run.js", "pack": "node tools/pack.mjs", "start": "python3 -m http.server 8000" } }

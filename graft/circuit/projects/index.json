@@ -1,0 +1,13 @@
+{
+ "about": "The schematics the workbench can load, in menu order. A folder needs project.json, circuit.txt and a layout file.",
+ "projects": [
+  {
+   "id": "strange-master",
+   "label": "Strange Master"
+  },
+  {
+   "id": "heavy-master",
+   "label": "Harmonic Monster"
+  }
+ ]
+}

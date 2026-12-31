@@ -1,0 +1,1303 @@
+{
+ "format": "open-graft/1",
+ "name": "Strange Master",
+ "revision": "2.5",
+ "edition": 3,
+ "purpose": null,
+ "circuit": "circuit.txt",
+ "trims": [
+  {
+   "part": "RTOP",
+   "node": "B4",
+   "target": "q4_base",
+   "min": 10000,
+   "max": 5000000,
+   "switches": {
+    "sw": "up"
+   },
+   "knobs": {
+    "ESS": 0.5,
+    "ATT": 0.5,
+    "SUB": 1
+   }
+  }
+ ],
+ "switches": {
+  "sw": {
+   "label": "Voice",
+   "options": [
+    "up",
+    "centre",
+    "down"
+   ],
+   "value": "up"
+  }
+ },
+ "knobs": {
+  "ESS": {
+   "label": "ESSENCE",
+   "value": 0.5,
+   "law": "C",
+   "flip": true
+  },
+  "ATT": {
+   "label": "ATTRIBUTE",
+   "value": 0.5,
+   "law": "A2",
+   "flip": true
+  },
+  "SUB": {
+   "label": "SUBSTANCE",
+   "value": 1,
+   "law": "A"
+  }
+ },
+ "start": {
+  "part": "R21",
+  "dials": {
+   "ESS": 5,
+   "ATT": 4.3,
+   "SUB": 10
+  }
+ },
+ "parts": {
+  "R27": {
+   "value": "1M",
+   "unit": "Ω",
+   "status": "drawing"
+  },
+  "R14": {
+   "value": "33k",
+   "unit": "Ω",
+   "status": "drawing"
+  },
+  "R3": {
+   "value": "4.7M",
+   "unit": "Ω",
+   "status": "drawing"
+  },
+  "R1": {
+   "value": "4.7M",
+   "unit": "Ω",
+   "status": "drawing"
+  },
+  "R10": {
+   "value": "15k",
+   "unit": "Ω",
+   "status": "drawing"
+  },
+  "R16": {
+   "value": "100",
+   "unit": "Ω",
+   "status": "drawing"
+  },
+  "R4": {
+   "value": "10k",
+   "unit": "Ω",
+   "status": "drawing"
+  },
+  "R7": {
+   "value": "330k",
+   "unit": "Ω",
+   "status": "drawing"
+  },
+  "R12": {
+   "value": "220k",
+   "unit": "Ω",
+   "status": "drawing"
+  },
+  "R32": {
+   "value": "10k",
+   "unit": "Ω",
+   "status": "drawing"
+  },
+  "R2": {
+   "value": "8.2k",
+   "unit": "Ω",
+   "status": "drawing"
+  },
+  "R9": {
+   "value": "6.8k",
+   "unit": "Ω",
+   "status": "drawing"
+  },
+  "R13": {
+   "value": "330k",
+   "unit": "Ω",
+   "status": "drawing"
+  },
+  "R29": {
+   "value": "33",
+   "unit": "Ω",
+   "status": "drawing"
+  },
+  "R15": {
+   "value": "100",
+   "unit": "Ω",
+   "status": "built"
+  },
+  "R25": {
+   "value": "8.2k",
+   "unit": "Ω",
+   "status": "built"
+  },
+  "R_UP": {
+   "value": "0.01",
+   "unit": "Ω",
+   "status": "built"
+  },
+  "R23": {
+   "value": "1.33k",
+   "unit": "Ω",
+   "status": "built"
+  },
+  "R26": {
+   "value": "555",
+   "unit": "Ω",
+   "status": "built"
+  },
+  "R21": {
+   "value": "100",
+   "unit": "Ω",
+   "status": "built"
+  },
+  "R34": {
+   "value": "15k",
+   "unit": "Ω",
+   "status": "built"
+  },
+  "U6": {
+   "value": "470k",
+   "unit": "Ω",
+   "status": "built"
+  },
+  "R11": {
+   "value": "300",
+   "unit": "Ω",
+   "status": "built"
+  },
+  "R24": {
+   "value": "680",
+   "unit": "Ω",
+   "status": "built"
+  },
+  "R30": {
+   "value": "2.72k",
+   "unit": "Ω",
+   "status": "built"
+  },
+  "R35": {
+   "value": "100k",
+   "unit": "Ω",
+   "status": "built"
+  },
+  "R19": {
+   "value": "15k",
+   "unit": "Ω",
+   "status": "built"
+  },
+  "R8": {
+   "value": "5.6k",
+   "unit": "Ω",
+   "status": "built"
+  },
+  "R_X": {
+   "value": "10k",
+   "unit": "Ω",
+   "status": "built"
+  },
+  "R_MIN": {
+   "value": "5.6k",
+   "unit": "Ω",
+   "status": "built"
+  },
+  "R_G1": {
+   "value": "3.3M",
+   "unit": "Ω",
+   "status": "built"
+  },
+  "R_G2": {
+   "value": "2.2M",
+   "unit": "Ω",
+   "status": "built"
+  },
+  "R_GS": {
+   "value": "1k",
+   "unit": "Ω",
+   "status": "built"
+  },
+  "R_F": {
+   "value": "100",
+   "unit": "Ω",
+   "status": "built"
+  },
+  "R_D": {
+   "value": "4.7k",
+   "unit": "Ω",
+   "status": "built"
+  },
+  "R_S": {
+   "value": "2.2k",
+   "unit": "Ω",
+   "status": "built"
+  },
+  "R_PD": {
+   "value": "1M",
+   "unit": "Ω",
+   "status": "built"
+  },
+  "R5": {
+   "value": "680",
+   "unit": "Ω",
+   "status": "built"
+  },
+  "P_ESS": {
+   "value": "10k",
+   "unit": "Ω",
+   "status": "built",
+   "note": "dual A10k, lugs swapped so clockwise is brighter. ESS knob here is the share: share = 1 - (81^dial - 1)/80. The panel reads the hump frequency: 1.0 kHz held from 0 to about 6 (drawn as an arc), then 2.0 at 7, 2.8 at 8, 3.1 at 10."
+  },
+  "P_ATT": {
+   "value": "50k",
+   "unit": "Ω",
+   "status": "built"
+  },
+  "P_SUB": {
+   "value": "100k",
+   "unit": "Ω",
+   "status": "built"
+  },
+  "C6": {
+   "value": "68n",
+   "unit": "F",
+   "status": "drawing"
+  },
+  "C20": {
+   "value": "1n",
+   "unit": "F",
+   "status": "drawing"
+  },
+  "C7": {
+   "value": "47u",
+   "unit": "F",
+   "status": "drawing"
+  },
+  "C9": {
+   "value": "470n",
+   "unit": "F",
+   "status": "drawing"
+  },
+  "C11": {
+   "value": "470n",
+   "unit": "F",
+   "status": "drawing"
+  },
+  "C21": {
+   "value": "100n",
+   "unit": "F",
+   "status": "built"
+  },
+  "C25": {
+   "value": "220p",
+   "unit": "F",
+   "status": "built"
+  },
+  "C12": {
+   "value": "180n",
+   "unit": "F",
+   "status": "built"
+  },
+  "C1": {
+   "value": "33n",
+   "unit": "F",
+   "status": "built"
+  },
+  "C18": {
+   "value": "47n",
+   "unit": "F",
+   "status": "built"
+  },
+  "C5": {
+   "value": "220n",
+   "unit": "F",
+   "status": "built"
+  },
+  "C4": {
+   "value": "150n",
+   "unit": "F",
+   "status": "built"
+  },
+  "C23": {
+   "value": "470p",
+   "unit": "F",
+   "status": "built"
+  },
+  "C13": {
+   "value": "33n",
+   "unit": "F",
+   "status": "built"
+  },
+  "C8": {
+   "value": "470n",
+   "unit": "F",
+   "status": "built"
+  },
+  "C14": {
+   "value": "68n",
+   "unit": "F",
+   "status": "built"
+  },
+  "C2": {
+   "value": "470n",
+   "unit": "F",
+   "status": "built"
+  },
+  "C15": {
+   "value": "470p",
+   "unit": "F",
+   "status": "built"
+  },
+  "C17": {
+   "value": "6.8n",
+   "unit": "F",
+   "status": "built"
+  },
+  "C16": {
+   "value": "10n",
+   "unit": "F",
+   "status": "built"
+  },
+  "C3": {
+   "value": "470n",
+   "unit": "F",
+   "status": "built"
+  },
+  "C_B": {
+   "value": "68n",
+   "unit": "F",
+   "status": "built"
+  },
+  "C_SUB": {
+   "value": "220n",
+   "unit": "F",
+   "status": "built"
+  },
+  "C_F": {
+   "value": "47u",
+   "unit": "F",
+   "status": "built"
+  },
+  "C_O": {
+   "value": "2.2u",
+   "unit": "F",
+   "status": "built"
+  },
+  "vcc": {
+   "value": 9.03,
+   "unit": "V",
+   "status": "measured",
+   "label": "Supply voltage"
+  },
+  "q4_base": {
+   "value": 2.666,
+   "unit": "V",
+   "status": "measured",
+   "label": "Q4 base trim"
+  },
+  "hfe_Q2": {
+   "value": 147,
+   "unit": "",
+   "status": "measured",
+   "label": "Q2 gain"
+  },
+  "hfe_Q4": {
+   "value": 125,
+   "unit": "",
+   "status": "measured",
+   "label": "Q4 gain"
+  },
+  "hfe_Q5": {
+   "value": 155,
+   "unit": "",
+   "status": "measured",
+   "label": "Q5 gain"
+  },
+  "q3_vth": {
+   "value": 1.6,
+   "unit": "V",
+   "status": "measured",
+   "note": "from TP2 and TP3",
+   "label": "Q3 threshold"
+  },
+  "q6_vth": {
+   "value": 2.1,
+   "unit": "V",
+   "status": "assumed",
+   "note": "2N7000 typical. Measure TP15 and TP16 to replace it.",
+   "label": "Q6 threshold"
+  },
+  "kp": {
+   "value": 0.17,
+   "unit": "",
+   "status": "assumed",
+   "note": "2N7000 typical",
+   "label": "2N7000 strength"
+  },
+  "d_is": {
+   "value": 4.66e-11,
+   "unit": "",
+   "status": "assumed",
+   "note": "Fitted to the Dec 24 model: about 0.57 V at 1 mA. High for germanium. Read D1 on the meter's diode setting to replace it.",
+   "label": "Diode leakage"
+  },
+  "d_n": {
+   "value": 1.3,
+   "unit": "",
+   "status": "assumed",
+   "note": "goes with d_is",
+   "label": "Diode slope"
+  },
+  "rs": {
+   "value": "10k",
+   "unit": "Ω",
+   "status": "assumed",
+   "note": "guitar and cable as a plain resistance",
+   "label": "Guitar"
+  },
+  "amp_z": {
+   "value": "1M",
+   "unit": "Ω",
+   "status": "assumed",
+   "note": "amp input",
+   "label": "Amp input"
+  },
+  "R37": {
+   "value": "100",
+   "unit": "Ω",
+   "status": "built"
+  },
+  "C35": {
+   "value": "200u",
+   "unit": "F",
+   "status": "built",
+   "note": "main supply cap; the power section is not simulated",
+   "label": "Main supply cap"
+  },
+  "C100": {
+   "value": "100u",
+   "unit": "F",
+   "status": "built",
+   "note": "the 100µ cap after R37"
+  }
+ },
+ "readings": [
+  {
+   "date": "2026-12-20",
+   "note": "taken on that day's board, so the model is checked with that day's values",
+   "switches": {
+    "sw": "up"
+   },
+   "board": {
+    "R21": 100,
+    "U6": "560k",
+    "C4": "100n",
+    "C5": "1u",
+    "C12": "180n",
+    "C18": "68n",
+    "R23": 520,
+    "C13": "68n",
+    "R15": 33,
+    "R_UP": 0.01,
+    "R30": "5.6k",
+    "R37": 0.01,
+    "R_G2": "3.3M"
+   },
+   "volts": {
+    "TP2": 6.499,
+    "TP3": 1.655,
+    "TP4": 2.666,
+    "TP5": 2.104,
+    "TP6": 3.657,
+    "TP7": 3.656,
+    "TP8": 3.683,
+    "TP10": 5.242,
+    "TP12": 1.943,
+    "TP13": 1.354,
+    "TP14": 5.386
+   }
+  }
+ ],
+ "decisions": [
+  {
+   "text": "The up lug is a plain wire",
+   "why": "Up should not care about touch.",
+   "by": "Daniel",
+   "date": "2026-12-24",
+   "parts": [
+    "R_UP",
+    "C8"
+   ]
+  },
+  {
+   "text": "C4 is 150n",
+   "why": "The loud session was too lean compared with a good amp.",
+   "by": "Daniel",
+   "date": "2026-12-24",
+   "parts": [
+    "C4"
+   ]
+  },
+  {
+   "text": "SUBSTANCE sits after the ESSENCE shelf",
+   "why": "The volume knob should change volume and leave the tone alone.",
+   "by": "Daniel",
+   "date": "2026-12-24",
+   "parts": [
+    "C_SUB"
+   ]
+  },
+  {
+   "text": "R21 is 100 Ω",
+   "why": "Going from 470 to 100 helped at band volume.",
+   "by": "Daniel",
+   "date": "2026-12-24",
+   "parts": [
+    "R21"
+   ]
+  },
+  {
+   "text": "Voice switch runs up, centre, down as mangled, between, clean",
+   "why": "The panel can show a sine at the bottom and a mangled wave at the top.",
+   "by": "Daniel",
+   "date": "2026-12-24",
+   "parts": [
+    "R23",
+    "R26"
+   ]
+  },
+  {
+   "text": "R26 is 555 Ω",
+   "why": null,
+   "by": "Daniel",
+   "date": "2026-12-27",
+   "parts": [
+    "R26"
+   ]
+  },
+  {
+   "text": "R23 is 1.33k",
+   "why": null,
+   "by": "Daniel",
+   "date": "2026-12-27",
+   "parts": [
+    "R23"
+   ]
+  },
+  {
+   "text": "R30 is 2.72k",
+   "why": null,
+   "by": "Daniel",
+   "date": "2026-12-27",
+   "parts": [
+    "R30"
+   ]
+  },
+  {
+   "text": "Stages are observed from the wiring and shown as background shading",
+   "why": "It adapts as the schematic grows.",
+   "by": "Daniel",
+   "date": "2026-12-28"
+  },
+  {
+   "text": "Zoning rule: a resistor extends a zone. A capacitor can make a hemizone inside a zone and pair with its hemizonal inductor. A capacitor can also bridge zones, making an overlap or a semizonal bridge",
+   "why": null,
+   "by": "Daniel",
+   "date": "2026-12-28"
+  },
+  {
+   "text": "R_G2 is 2.2M",
+   "why": null,
+   "by": "Daniel",
+   "date": "2026-12-29",
+   "parts": [
+    "R_G2"
+   ]
+  },
+  {
+   "text": "R37 is 100 Ω into the 100 µF cap, C35 is 200 µF",
+   "why": null,
+   "by": "Daniel",
+   "date": "2026-12-29",
+   "parts": [
+    "R37",
+    "C100",
+    "C35"
+   ]
+  },
+  {
+   "text": "ESSENCE is a dual A10k with the lugs swapped (clockwise brighter); the dial reads the hump, 1 to 3 kHz, with an arc for the 1 kHz pressure zone",
+   "why": null,
+   "by": "Daniel",
+   "date": "2026-12-29",
+   "parts": [
+    "P_ESS"
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "from": "R21",
+   "to": "3rd-harmonic null",
+   "kind": "meaning",
+   "text": "Sets how hard you pick to land in it",
+   "by": "Claude"
+  },
+  {
+   "from": "Q4",
+   "to": "3rd-harmonic null",
+   "kind": "meaning",
+   "text": "Base voltage shifts the symmetry",
+   "by": "Claude"
+  },
+  {
+   "from": "C4",
+   "to": "Low-string growl",
+   "kind": "meaning",
+   "text": "More low end into Q2",
+   "by": "Claude"
+  },
+  {
+   "from": "C5",
+   "to": "Touch",
+   "kind": "meaning",
+   "text": "Kept low for the touch effects",
+   "by": "Claude"
+  },
+  {
+   "from": "R23",
+   "to": "Touch",
+   "kind": "meaning",
+   "text": "More resistance, more touch",
+   "by": "Claude"
+  },
+  {
+   "from": "Q2",
+   "to": "Harmonic Percolator",
+   "kind": "meaning",
+   "text": "The stacked pair comes from here",
+   "by": "Claude"
+  },
+  {
+   "from": "Harmonic Percolator",
+   "to": "Heavy Master",
+   "kind": "meaning",
+   "text": "Same family, bigger box",
+   "by": "Claude"
+  }
+ ],
+ "log": [],
+ "stages": [
+  {
+   "id": "s1",
+   "label": "Input + Q3",
+   "from": "SRC",
+   "to": "D3",
+   "parts": [
+    "Q3",
+    "R14",
+    "C21",
+    "C12",
+    "R15",
+    "C18"
+   ],
+   "membership": {
+    "status": "proposed",
+    "by": "Claude",
+    "note": "Parts listed here are stated. Every other part is placed by the wiring rule in graph/stages.js."
+   }
+  },
+  {
+   "id": "s2",
+   "label": "Q4 + Q2 stack",
+   "from": "D3",
+   "to": "C2N",
+   "parts": [
+    "Q4",
+    "Q2",
+    "C4",
+    "R21",
+    "R23",
+    "R26",
+    "C5",
+    "U6"
+   ],
+   "membership": {
+    "status": "proposed",
+    "by": "Claude",
+    "note": "Parts listed here are stated. Every other part is placed by the wiring rule in graph/stages.js."
+   }
+  },
+  {
+   "id": "s3",
+   "label": "Clip network",
+   "from": "C2N",
+   "to": "CL",
+   "parts": [
+    "D1",
+    "D2",
+    "R30",
+    "C13",
+    "C8",
+    "C14"
+   ],
+   "membership": {
+    "status": "proposed",
+    "by": "Claude",
+    "note": "Parts listed here are stated. Every other part is placed by the wiring rule in graph/stages.js."
+   }
+  },
+  {
+   "id": "s4",
+   "label": "Q5 + ATTRIBUTE",
+   "from": "CL",
+   "to": "C5N",
+   "parts": [
+    "Q5",
+    "C2",
+    "R9",
+    "C17",
+    "R_X"
+   ],
+   "membership": {
+    "status": "proposed",
+    "by": "Claude",
+    "note": "Parts listed here are stated. Every other part is placed by the wiring rule in graph/stages.js."
+   }
+  },
+  {
+   "id": "s5",
+   "label": "ESSENCE shelf + SUBSTANCE",
+   "from": "C5N",
+   "to": "NG6",
+   "parts": [
+    "C_B",
+    "R_MIN",
+    "C_SUB"
+   ],
+   "membership": {
+    "status": "proposed",
+    "by": "Claude",
+    "note": "Parts listed here are stated. Every other part is placed by the wiring rule in graph/stages.js."
+   }
+  },
+  {
+   "id": "s6",
+   "label": "Q6 output",
+   "from": "NG6",
+   "to": "OUT",
+   "parts": [
+    "Q6",
+    "R_D",
+    "R_S",
+    "C_O"
+   ],
+   "membership": {
+    "status": "proposed",
+    "by": "Claude",
+    "note": "Parts listed here are stated. Every other part is placed by the wiring rule in graph/stages.js."
+   }
+  }
+ ],
+ "probeLabels": {
+  "TP1": "Q3 gate",
+  "TP2": "Q3 drain",
+  "TP3": "Q3 source",
+  "TP4": "Q4 base",
+  "TP5": "Q4 emitter",
+  "TP6": "Q4 collector",
+  "TP7": "Node N",
+  "TP8": "Q2 emitter",
+  "TP9": "Q2 base",
+  "TP10": "Q2 collector",
+  "TP11": "Clip node",
+  "TP12": "Q5 base",
+  "TP13": "Q5 emitter",
+  "TP14": "Q5 collector",
+  "TP15": "Q6 gate",
+  "TP16": "Q6 source"
+ },
+ "layout": "schematic.json",
+ "purposes": {
+  "rs": {
+   "text": "Stands in for the guitar and cable: the resistance the pedal sees at its input.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R27": {
+   "text": "Holds the input at ground when nothing drives it, so switching the pedal in does not pop.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R14": {
+   "text": "Series resistance ahead of Q3. Against the feedback through R1 it sets the first stage gain, and it gives C25 something to work against.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C21": {
+   "text": "Lets the guitar signal through to Q3's gate and keeps the gate's resting voltage off the guitar.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R3": {
+   "text": "Lower half of Q3's gate divider. With R1 it sets where Q3 rests.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R1": {
+   "text": "Feeds Q3's drain back to its gate. It sets where Q3 rests and, against R14, how much Q3 amplifies.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C25": {
+   "text": "Feeds the highest frequencies from drain back to gate, so Q3 amplifies them less. Keeps radio and hiss down.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R10": {
+   "text": "Q3's drain load: turns Q3's current into the voltage the next stage receives.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "Q3": {
+   "text": "First amplifier. Lifts the guitar signal before it reaches the stack.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R16": {
+   "text": "The least resistance Q3's source ever sees, so ESSENCE at its end stop cannot push Q3's gain without limit.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "P_ESS": {
+   "text": "ESSENCE, two gangs on one shaft. Gang A sets how much of Q3's source resistance C12 bypasses, which pushes mids into the clipper. Gang B sets how deep the C_B shelf cuts after Q5.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C12": {
+   "text": "Bypasses part of Q3's source resistance, so Q3 amplifies more above a corner that ESSENCE moves.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R15": {
+   "text": "Limits how much C1 and C18 can bypass Q3's source: the height of the first stage's top-end lift.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C1": {
+   "text": "In series with C18 (19.4 nF together) it bypasses Q3's source at high frequencies: the top-end lift of the first stage.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C18": {
+   "text": "In series with C1 (19.4 nF together) it bypasses Q3's source at high frequencies: the top-end lift of the first stage.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C6": {
+   "text": "Carries the signal from Q3's drain to Q4's base and keeps their resting voltages apart. With R4 it sets how much low end enters the stack.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R4": {
+   "text": "Series resistance into Q4's base: sets how hard Q3 drives the stack.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "q4_base": {
+   "text": "The trim, R6 and R18. Set by ear until Q4's base rests at this voltage. It shifts the symmetry of the stack, which moves the 3rd-harmonic null.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R7": {
+   "text": "Lower half of Q4's base divider, against the trim above it.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R12": {
+   "text": "Joins Q4's base to its emitter, so the emitter follows the base less stiffly.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C20": {
+   "text": "Joins Q4's base to its emitter at the highest frequencies: trims the top end entering the stack.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "Q4": {
+   "text": "Lower half of the stacked pair. It shares one current with Q2, and its emitter drives Q2's base through C4.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R25": {
+   "text": "Q4's emitter resistor. It sets the current the whole stack shares and is where Q4's output signal appears.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C7": {
+   "text": "Holds Q4's collector still for signal, so the voice resistors act only on Q2's emitter.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R23": {
+   "text": "The resistance under Q2's emitter in every voice. More resistance, more touch. Alone in down.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R26": {
+   "text": "Sits beside R23 in centre, giving 392 Ω together: the in-between voice.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R_UP": {
+   "text": "A plain wire across R23 in up: the least resistance under Q2 and the most mangled voice.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R21": {
+   "text": "Between Q2's emitter and node N. Sets how hard you pick to land in the 3rd-harmonic null.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C5": {
+   "text": "Bypasses node N to the supply. Kept small for the touch effects.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C4": {
+   "text": "Carries Q4's emitter signal to Q2's base. Its size sets how much low end reaches Q2: the low-string growl.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "Q2": {
+   "text": "Upper half of the stacked pair: the stage that amplifies and mangles. Its collector is the stack's output.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R34": {
+   "text": "Q2's collector load: turns the stack's current into the output voltage.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "U6": {
+   "text": "Feeds Q2's collector back to its base. Sets where Q2 rests and tames its gain.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C23": {
+   "text": "Feeds the highest frequencies from Q2's collector back to its base: takes fizz off the stack.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R32": {
+   "text": "Series resistance between the stack and the clip line. The diodes clip against it, and it keeps them from loading Q2 directly.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R2": {
+   "text": "The always-connected path to the diodes, through C13. Sets how firmly the diodes grip in every voice.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C13": {
+   "text": "Lets only frequencies above its corner reach the diodes through R2. The only clipping path in down.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C8": {
+   "text": "Up voice only. A larger capacitor to the diodes, so clipping reaches lower notes.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R11": {
+   "text": "Up voice only. A small resistance in series with C8, so the diodes grip hard.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C14": {
+   "text": "Centre voice only. A smaller capacitor to the diodes than up, so less of the low end is clipped.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R24": {
+   "text": "Centre voice only. More resistance than up in series with C14, so the diodes grip more gently.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "D1": {
+   "text": "Clips one half of the wave straight to ground.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "D2": {
+   "text": "Clips the other half of the wave, through R30, so that half is clipped more softly.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R30": {
+   "text": "In series with D2. Makes one half of the wave clip softer than the other: the asymmetry of the clipper.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C2": {
+   "text": "Carries the clipped signal to Q5 and keeps the resting voltages apart.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R9": {
+   "text": "Series resistance into Q5's base: sets how hard the clip line drives Q5.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R13": {
+   "text": "Upper half of Q5's base divider.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R35": {
+   "text": "Lower half of Q5's base divider.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C15": {
+   "text": "Feeds the highest frequencies from Q5's collector back to its base: smooths the top after clipping.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "Q5": {
+   "text": "Recovery amplifier. Brings the clipped signal back up to level, with ATTRIBUTE shaping it around the transistor.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R19": {
+   "text": "Q5's collector load.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R8": {
+   "text": "Q5's emitter resistor. Sets Q5's current, and its signal feeds the bottom of ATTRIBUTE through C3.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R_X": {
+   "text": "Series resistance above ATTRIBUTE, so the pot at its end stop cannot short Q5's base to the tone capacitors.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "P_ATT": {
+   "text": "ATTRIBUTE. Slides the tone capacitors C17 and C16 between Q5's base side and its emitter side.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C17": {
+   "text": "Tone capacitor from the ATTRIBUTE wiper to ground.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C16": {
+   "text": "Second tone capacitor on the ATTRIBUTE wiper, through R29.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R29": {
+   "text": "A small resistance under C16, so C16 stops short of a dead short at the top end.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C3": {
+   "text": "Carries Q5's emitter signal to the bottom of ATTRIBUTE and keeps the emitter's resting voltage off the pot.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C9": {
+   "text": "With C11 (940 nF together) carries Q5's output on to the shelf and the volume pot.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C11": {
+   "text": "With C9 (940 nF together) carries Q5's output on to the shelf and the volume pot.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R_MIN": {
+   "text": "The least resistance in front of the shelf capacitor, so ESSENCE B at its end stop cannot short the signal into C_B.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C_B": {
+   "text": "The shelf capacitor. Pulls mids and highs down by an amount ESSENCE B sets: belly under the fuzz.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "P_SUB": {
+   "text": "SUBSTANCE, the volume. Its wiper takes a share of the signal after the shelf.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C_SUB": {
+   "text": "Carries the volume wiper's signal to Q6's gate and keeps the gate's resting voltage off the pot, so volume leaves the tone alone.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R_G1": {
+   "text": "Upper half of Q6's gate divider: rests the gate at half the supply.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R_G2": {
+   "text": "Lower half of Q6's gate divider: rests the gate at half the supply.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R_GS": {
+   "text": "A small resistance right at Q6's gate, to stop it oscillating.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "Q6": {
+   "text": "Output booster. A gain of about 2 that limits softly when driven hard.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R_D": {
+   "text": "Q6's drain load. With R_S it sets Q6's gain, and it is the pedal's output resistance.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R_S": {
+   "text": "Q6's source resistor. Sets Q6's current and, against R_D, its gain.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R_F": {
+   "text": "With C_F, filters the supply before it reaches Q6.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C_F": {
+   "text": "With R_F, filters the supply before it reaches Q6.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C_O": {
+   "text": "Carries Q6's output to the jack and keeps its resting voltage off the cable.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R_PD": {
+   "text": "Holds the output at ground, so switching the pedal in does not pop.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R5": {
+   "text": "A little series resistance at the output, so a long cable or a short does not load Q6 directly.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "amp_z": {
+   "text": "Stands in for the amplifier's input: the load the pedal drives.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "R37": {
+   "text": "With C100, filters Q3's supply so ripple from the rail doesn't reach the first stage, the most sensitive one.",
+   "by": "Claude",
+   "status": "proposed"
+  },
+  "C100": {
+   "text": "Holds Q3's supply steady behind R37.",
+   "by": "Claude",
+   "status": "proposed"
+  }
+ },
+ "waves": {
+  "title": "STRANGE MASTER",
+  "home": {
+   "dials": {
+    "ESS": 5,
+    "ATT": 4.3,
+    "SUB": 5
+   },
+   "switches": {}
+  },
+  "voices": [
+   {
+    "name": "Up",
+    "say": "slammed"
+   },
+   {
+    "name": "Centre",
+    "say": "touch",
+    "switches": {
+     "sw": "centre"
+    }
+   },
+   {
+    "name": "Down",
+    "say": "nearly clean",
+    "switches": {
+     "sw": "down"
+    }
+   }
+  ],
+  "sweeps": [
+   {
+    "knob": "ESS",
+    "at": [
+     0,
+     3,
+     6,
+     8,
+     10
+    ],
+    "show": "response",
+    "node": "B4",
+    "title": "what goes into the clipping",
+    "note": "gain at Q4's base, by dial"
+   },
+   {
+    "knob": "ATT",
+    "at": [
+     0,
+     2,
+     4.3,
+     7,
+     10
+    ],
+    "show": "response",
+    "title": "treble shelf",
+    "note": "gain at the output, by dial"
+   },
+   {
+    "value": "q4_base",
+    "at": [
+     2.2,
+     2.35,
+     2.5,
+     2.666,
+     2.8,
+     2.95,
+     3.05
+    ],
+    "show": "harmonics",
+    "label": "Q4 base",
+    "title": "the R18 trim",
+    "note": "normal pick, up voice",
+    "xl": "volts at Q4 base"
+   }
+  ],
+  "notes": [
+   "A normal pick is 0.2 Vpp on the open G, soft is a tenth of that, dug in is three times. ESSENCE at noon on the reversed A10k, ATTRIBUTE flat, SUBSTANCE at 5.",
+   "The model has no noise, no amp, no speaker and no switch clicks. Transistor gains and the Q3 threshold are your measurements."
+  ]
+ }
+}

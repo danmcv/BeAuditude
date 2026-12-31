@@ -1,0 +1,156 @@
+; Harmonic Monster (Complex Violence Amplifier) draft 11, 2026-12-30. A proposal: nothing here is built.
+; Strange Master Rev 2.5 with four ideas opened up: BODY, ATTRIBUTE as bias, INFLEXION, REST + MOTION.
+VCC VCC V {vcc}
+IN  SRC V {zero}
+rs  SRC IN R
+# B Input + Q3
+R27 IN GND
+R14 IN N1
+C21 N1 G3
+R3  G3 GND
+R1  D3 G3
+C25 D3 G3
+R37 VCC V3                 ; Q3's own filtered supply
+C100 V3 GND
+R10 V3 D3
+Q3  D3 G3 S3 NMOS vth={q3_vth} kp={kp}
+R16 S3 ES1
+R_ESSa ES1 ESW {P_ESS*(1-ESS)+1}
+R_ESSb ESW GND {P_ESS*ESS+1}
+C12 ESW GND
+C_TH ESW GND @body=belly
+R15 S3 N2
+C1  N2 N2B
+C18 N2B GND
+# C Q4 + Q2 stack
+C6  D3 N3
+C28 D3 N3 @body=chest|belly
+R4  N3 B4
+R18 VCC AB1                ; trim, solved so Q4's base sits at q4_base with ATTRIBUTE at noon
+R_ATT AB1 FA {P_ATT*(1-ATT)+1}
+C_A FA GND
+R6 FA B4
+R7  B4 GND
+R12 B4 E4
+C20 B4 E4
+Q4  C4N B4 E4 NPN hfe={hfe_Q4}
+R25 E4 GND
+C7  C4N GND
+R23 C4N J
+C_L J LJ
+R_INFa LJ GND {P_INF*INF+1}  ; INFLEXION, one shaft: this half lets the hands through
+R_IP LJ GND                    ; and this stops it getting polite
+R21 J E2
+C5  J VCC
+C4  E4 B2
+R_PS E4 SG                 ; the two 1M bleeds keep C_S and C_N charged, so SAG should not thump
+R_SAG E4 SG {zero+0.01} @sag=slow
+C_S SG B2
+R_PN E4 SN
+R_SOM E4 SN {zero+0.01} @sag=mid|slow
+C_N SN B2
+Q2  C2N B2 E2 NPN hfe={hfe_Q2}
+R34 VCC C2N
+U6  C2N B2 R
+C23 C2N B2
+R32 C2N CL
+# D Clip network
+R2  CL N8
+C13 N8 CN
+C8  CL N9
+R_FL0 N9 LG1 {zero+0.01} @fold=off
+R_FL1 N9 LG3 {zero+0.01} @fold=on ; FOLD takes the other end of this half, so it runs backwards
+R_INFb1 LG1 N9B {P_INF*INF+1}  ; the other half opens the ceiling
+R_INFb2 N9B LG3 {P_INF*(1-INF)+1}
+R11 N9B CN
+D1  GND CN is={d_is} n={d_n}
+D2  CN N11 is={d_is} n={d_n}
+R30 N11 GND
+# E Q10 guard + Q5
+C2  CL B10
+R101 B10 REF
+Q10 VCC B10 E10 NPN hfe={hfe_g}
+R103 E10 GND
+C_FB C5N FB1               ; taken after the EQ, so Long. and Lat. tune the howl
+R_HOW FB1 FB2 {zero+0.01} @howl=on
+R_FB FB2 N3
+R_B1 FB1 FBM                ; holds C_FB at N3's voltage while HOWL is off, so it should not pop
+C_BM FBM GND                ; and this shorts any signal trying to leak across
+R_B2 FBM N3
+C101 E10 N12
+R9  N12 B5
+R13 VCC B5
+R35 B5 GND
+C15 C5N B5
+Q5  C5N B5 E5 NPN hfe={hfe_Q5}
+R19 VCC C5N
+R8  E5 GND
+# H REST + MOTION
+C70 E5 RT
+R_REa RT RW {P_REST*(1-REST)+1}
+R_REb RW B5 {P_REST*REST+1}
+R74 RW RWS
+C71 RWS X7
+R71 X7 E7
+C72 X7 B7
+R72 B7 REF
+Q7 VCC B7 E7 NPN hfe={hfe_g}
+R73 E7 GND
+C80 E5 MT
+R_MOa MT MW {P_MOT*(1-MOT)+1}
+R_MOb MW B5 {P_MOT*MOT+1}
+R84 MWS MW
+C81 MWS X8
+R81 X8 E8
+C82 X8 B8
+R82 B8 REF
+Q8 VCC B8 E8 NPN hfe={hfe_g}
+R83 E8 GND
+C91 MWS X9
+R91 X9 E9
+C92 X9 B9
+R92 B9 REF
+Q9 VCC B9 E9 NPN hfe={hfe_g}
+R93 E9 GND
+R_H1 VCC REF
+R_H2 REF GND
+C_H REF GND
+# F Output
+C9  C5N N15
+R_MIN C5N N16               ; the shelf hangs on Q5, so C9 only feeds SUBSTANCE
+C_B N16 N17
+R_SHF N17 GND {zero+0.01} @shelf=round
+R_PB N17 GND                ; keeps C_B charged while the shelf is open
+R_SUBa N15 SPW {P_SUB*(1-SUB)+1}
+R_SUBb SPW GND {P_SUB*SUB+1}
+C_SUB SPW NG6
+R_G1 VCC NG6
+R_G2 NG6 GND
+R_GS NG6 G6
+Q6  D6 G6 S6 NMOS vth={q6_vth} kp={kp}
+R_F VCC VF
+C_F VF GND
+R_D VF D6
+R_S S6 GND
+C_O D6 N20
+R_PD N20 GND
+R5  N20 OUT
+amp_z OUT GND R
+.probe TP1 G3
+.probe TP2 D3
+.probe TP3 S3
+.probe TP4 B4
+.probe TP5 E4
+.probe TP6 C4N
+.probe TP7 J
+.probe TP8 E2
+.probe TP9 B2
+.probe TP10 C2N
+.probe TP11 CN
+.probe TP12 B5
+.probe TP13 E5
+.probe TP14 C5N
+.probe TP15 NG6
+.probe TP16 S6
+
+.probe TP17 REF
