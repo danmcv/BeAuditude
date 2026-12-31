@@ -221,11 +221,11 @@ svg text.port{font-size:10px;fill:var(--mute);font-weight:500}
 .node{cursor:grab}
 .linking .node{cursor:crosshair}
 /* v22: the workbench look. Palettes set the light colours; dark mode keeps its own. */
-:root{--head:light-dark(#1E3A5F,#0e1a2b);--headink:#fff}
-:root,:root[data-pal=cream]{--bg:light-dark(#F4EFE3,#121417);--panel:light-dark(#FBF8F1,#1b1e23);--hair:light-dark(#D8CDB4,#30343a);--ink:light-dark(#2B2620,#ecebe6);--mute:light-dark(#7A705C,#a09e97);--head:light-dark(#1E3A5F,#0e1a2b)}
-:root[data-pal=eggshell]{--bg:light-dark(#F3F2EC,#121417);--panel:light-dark(#FCFCF9,#1b1e23);--hair:light-dark(#DEDCD3,#30343a);--ink:light-dark(#1A1A1A,#ecebe6);--mute:light-dark(#6B6B6B,#a09e97);--head:light-dark(#1A1A1A,#0e1a2b)}
-:root[data-pal=fog]{--bg:light-dark(#ECEFF2,#121417);--panel:light-dark(#FAFBFC,#1b1e23);--hair:light-dark(#D3D9E0,#30343a);--ink:light-dark(#1C2329,#ecebe6);--mute:light-dark(#5E6873,#a09e97);--head:light-dark(#2C3E50,#0e1a2b)}
-:root[data-pal=sage]{--bg:light-dark(#EDF0E8,#121417);--panel:light-dark(#F9FBF6,#1b1e23);--hair:light-dark(#D1D9C8,#30343a);--ink:light-dark(#1E2620,#ecebe6);--mute:light-dark(#5F6B60,#a09e97);--head:light-dark(#2F4A3A,#0e1a2b)}
+:root{--head:light-dark(#1A1A1A,#0e1a2b);--headink:#fff}
+:root[data-pal=cream]{--bg:light-dark(#F4EFE3,#121417);--panel:light-dark(#FBF8F1,#1b1e23);--hair:light-dark(#D8CDB4,#30343a);--ink:light-dark(#2B2620,#ecebe6);--mute:light-dark(#7A705C,#a09e97);--head:light-dark(#1E3A5F,#0e1a2b)}
+:root,:root[data-pal=eggshell]{--bg:light-dark(#F3F2EC,#121417);--panel:light-dark(#FCFCF9,#1b1e23);--hair:light-dark(#DEDCD3,#30343a);--ink:light-dark(#1A1A1A,#ecebe6);--mute:light-dark(#6B6B6B,#a09e97);--head:light-dark(#1A1A1A,#0e1a2b)}
+:root[data-pal=fog]{--bg:light-dark(#DDE3EA,#121417);--panel:light-dark(#F4F7FA,#1b1e23);--hair:light-dark(#BCC7D3,#30343a);--ink:light-dark(#18212B,#ecebe6);--mute:light-dark(#566475,#a09e97);--head:light-dark(#22364D,#0e1a2b)}
+:root[data-pal=sage]{--bg:light-dark(#DCE4D3,#121417);--panel:light-dark(#F3F7EE,#1b1e23);--hair:light-dark(#B8C6AA,#30343a);--ink:light-dark(#1B261D,#ecebe6);--mute:light-dark(#566A58,#a09e97);--head:light-dark(#2A4A33,#0e1a2b)}
 header{background:var(--head);color:var(--headink);border-bottom:0;padding:8px 16px;gap:8px 14px}
 header h1{color:var(--headink)}
 header .note{color:color-mix(in srgb,var(--headink) 70%,transparent)}
@@ -266,12 +266,12 @@ table.zn{margin-top:2px}
 </head>
 <body>
 <header>
-<h1>Process loops</h1><span class="note" title="Version of this tool: v22 the workbench look, swappable colours, a docked side panel and loop cards">v22</span>
+<h1>Process loops</h1><span class="note" title="Version of this tool: v22.1 Eggshell by default; Fog and Sage stronger. v22 the workbench look, swappable colours, a docked side panel and loop cards">v22.1</span>
 <div class="grp" role="group" aria-label="Start a new map">
 <button data-preset="loop" title="Start over with a single feedback loop">New loop</button><button data-preset="cascade" title="A primary controller setting the setpoint of a secondary one, each with its own transmitter">Cascade</button>
 </div>
 <span class="sp"></span>
-<div class="grp" id="palPick" role="group" aria-label="Colours"><button data-pal="cream"><i style="background:#F4EFE3"></i>Cream</button><button data-pal="eggshell"><i style="background:#F3F2EC"></i>Eggshell</button><button data-pal="fog"><i style="background:#ECEFF2"></i>Fog</button><button data-pal="sage"><i style="background:#EDF0E8"></i>Sage</button></div>
+<div class="grp" id="palPick" role="group" aria-label="Colours"><button data-pal="eggshell"><i style="background:#F3F2EC"></i>Eggshell</button><button data-pal="cream"><i style="background:#F4EFE3"></i>Cream</button><button data-pal="fog"><i style="background:#DDE3EA"></i>Fog</button><button data-pal="sage"><i style="background:#DCE4D3"></i>Sage</button></div>
 </header>
 <section id="props" aria-label="Selected object"></section>
 <main id="stage"><svg id="svg" aria-label="Process loop diagram"></svg>
@@ -1491,6 +1491,6 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>render());
 </script>
 <script>(()=>{const r=document.documentElement,k="processLoops.palette",bs=[...document.querySelectorAll("#palPick button")];
 const set=p=>{r.dataset.pal=p;bs.forEach(b=>b.setAttribute("aria-pressed",b.dataset.pal===p));try{localStorage.setItem(k,p);}catch(e){}};
-bs.forEach(b=>b.onclick=()=>set(b.dataset.pal));try{new ResizeObserver(()=>{try{vb();}catch(e){}}).observe(document.getElementById("svg"));}catch(e){}let p="cream";try{p=localStorage.getItem(k)||p;}catch(e){}set(p);})();</script>
+bs.forEach(b=>b.onclick=()=>set(b.dataset.pal));try{new ResizeObserver(()=>{try{vb();}catch(e){}}).observe(document.getElementById("svg"));}catch(e){}let p="eggshell";try{p=localStorage.getItem(k)||p;}catch(e){}set(p);})();</script>
 </body>
 </html>
