@@ -220,28 +220,58 @@ svg text.port{font-size:10px;fill:var(--mute);font-weight:500}
 .sock.on text{fill:var(--acc)}
 .node{cursor:grab}
 .linking .node{cursor:crosshair}
+/* v22: the workbench look. Palettes set the light colours; dark mode keeps its own. */
+:root{--head:light-dark(#1E3A5F,#0e1a2b);--headink:#fff}
+:root,:root[data-pal=cream]{--bg:light-dark(#F4EFE3,#121417);--panel:light-dark(#FBF8F1,#1b1e23);--hair:light-dark(#D8CDB4,#30343a);--ink:light-dark(#2B2620,#ecebe6);--mute:light-dark(#7A705C,#a09e97);--head:light-dark(#1E3A5F,#0e1a2b)}
+:root[data-pal=eggshell]{--bg:light-dark(#F3F2EC,#121417);--panel:light-dark(#FCFCF9,#1b1e23);--hair:light-dark(#DEDCD3,#30343a);--ink:light-dark(#1A1A1A,#ecebe6);--mute:light-dark(#6B6B6B,#a09e97);--head:light-dark(#1A1A1A,#0e1a2b)}
+:root[data-pal=fog]{--bg:light-dark(#ECEFF2,#121417);--panel:light-dark(#FAFBFC,#1b1e23);--hair:light-dark(#D3D9E0,#30343a);--ink:light-dark(#1C2329,#ecebe6);--mute:light-dark(#5E6873,#a09e97);--head:light-dark(#2C3E50,#0e1a2b)}
+:root[data-pal=sage]{--bg:light-dark(#EDF0E8,#121417);--panel:light-dark(#F9FBF6,#1b1e23);--hair:light-dark(#D1D9C8,#30343a);--ink:light-dark(#1E2620,#ecebe6);--mute:light-dark(#5F6B60,#a09e97);--head:light-dark(#2F4A3A,#0e1a2b)}
+header{background:var(--head);color:var(--headink);border-bottom:0;padding:8px 16px;gap:8px 14px}
+header h1{color:var(--headink)}
+header .note{color:color-mix(in srgb,var(--headink) 70%,transparent)}
+header button{background:transparent;color:var(--headink);border-color:color-mix(in srgb,var(--headink) 30%,transparent);min-height:32px}
+header button:hover{background:color-mix(in srgb,var(--headink) 12%,transparent)}
+header .grp{border-color:color-mix(in srgb,var(--headink) 30%,transparent)}
+header .grp button{border-right-color:color-mix(in srgb,var(--headink) 30%,transparent)}
+header button[aria-pressed=true]{background:var(--headink);color:var(--head)}
+#palPick button{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:0 9px}
+#palPick i{width:12px;height:12px;border-radius:50%;border:1px solid color-mix(in srgb,var(--headink) 50%,transparent)}
+#props{background:var(--bg);border-bottom:1px solid var(--hair)}
+main{margin:8px 8px 0;border:1px solid var(--hair);border-radius:10px;background:var(--panel)}
+#svg{width:calc(100% - min(340px,46%))}
+main:has(#side.min) #svg{width:100%}
+#side{top:0;right:0;bottom:0;max-height:none;width:min(340px,46%);border-radius:0 10px 10px 0;border:0;border-left:1px solid var(--hair);background:var(--bg);padding:10px 14px}
+#side.min{bottom:auto;border-radius:0 10px 0 10px;border-bottom:1px solid var(--hair)}
+.tabs{border-bottom:1px solid var(--hair);padding-bottom:6px}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--mute);min-height:28px}
+.tabs button[aria-pressed=true],.tabs button.on{color:var(--ink);border-bottom-color:var(--rs);background:none}
+#hint{font-size:12px;opacity:.8;bottom:6px}
+footer{background:var(--bg);border-top:0;padding:8px 16px 10px;gap:8px 12px}
+footer .trow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;width:100%;padding-bottom:8px;border-bottom:1px solid var(--hair)}
+footer button,footer select{min-height:32px;font-size:13px}
+.chip{background:var(--panel)}
+/* the loop card */
+.lrow{display:grid;gap:6px;padding:10px 8px}
+.lhd{display:flex;align-items:flex-start;gap:8px}
+.lhd .path{flex:1;font-weight:500;line-height:1.35}
+.pill{flex:none;font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;border:1px solid currentColor}
+.pill.neg{color:var(--acc)}.pill.pos{color:var(--ten)}.pill.off{color:var(--mute)}
+.lrole{font-size:12px;color:var(--mute)}
+dl.lstat{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0;font-size:12px;font-variant-numeric:tabular-nums}
+dl.lstat dt{color:var(--mute)}dl.lstat dd{margin:0;font-weight:500}
+.lrow>p{margin:0;font-size:12px;color:var(--ink)}
+table.zn{margin-top:2px}
+.lrow .note{margin:0}
 </style>
 </head>
 <body>
 <header>
-<h1>Process loops</h1><span class="note" title="Version of this tool: v21 loops inside blocks curve back underneath; opened nodes stay in their block">v21 · curved returns</span>
+<h1>Process loops</h1><span class="note" title="Version of this tool: v22 the workbench look, swappable colours, a docked side panel and loop cards">v22</span>
 <div class="grp" role="group" aria-label="Start a new map">
 <button data-preset="loop" title="Start over with a single feedback loop">New loop</button><button data-preset="cascade" title="A primary controller setting the setpoint of a secondary one, each with its own transmitter">Cascade</button>
 </div>
-<div class="grp" role="group" aria-label="Mode">
-<button data-mode="grow" title="Select, move and edit">Select</button><button data-mode="link">Draw lines</button>
-</div>
-<label>Line <select id="lw"><option value="pos">Signal +</option><option value="neg">Signal −</option></select></label>
 <span class="sp"></span>
-<button id="undo" title="Undo (Ctrl+Z)">Undo</button><button id="redo" title="Redo (Ctrl+Shift+Z)">Redo</button><button id="fit">Fit</button><button id="clear">Clear</button>
-<div class="grp" role="group" aria-label="Role of selected block">
-<button id="rSource" title="Make the selected block an input: setpoint or disturbance (S)">Input</button><button id="rTerm" title="Make the selected block the process variable (T)">PV</button>
-</div>
-<button id="run" aria-pressed="false" title="Run the simulation (R)">Run</button>
-<label>Speed <select id="spd"><option value="1">×1</option><option value="5" selected>×5</option><option value="20">×20</option><option value="60">×60</option></select></label>
-<span id="clock">t = 0 s</span>
-<label title="Off: the loop sits in its ruled rows. On: springs let it float and settle."><input type="checkbox" id="grav" style="min-height:0"> Gravity</label>
-<button id="settle" title="Unpin every block and let the map resettle">Settle</button>
+<div class="grp" id="palPick" role="group" aria-label="Colours"><button data-pal="cream"><i style="background:#F4EFE3"></i>Cream</button><button data-pal="eggshell"><i style="background:#F3F2EC"></i>Eggshell</button><button data-pal="fog"><i style="background:#ECEFF2"></i>Fog</button><button data-pal="sage"><i style="background:#EDF0E8"></i>Sage</button></div>
 </header>
 <section id="props" aria-label="Selected object"></section>
 <main id="stage"><svg id="svg" aria-label="Process loop diagram"></svg>
@@ -294,6 +324,22 @@ svg text.port{font-size:10px;fill:var(--mute);font-weight:500}
 </div>
 <p id="hint"></p><div id="trash" hidden aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v5M9.4 6.5v5"/></svg><span>Drop here to remove</span></div></main>
 <footer>
+<div class="trow">
+<button id="run" aria-pressed="false" title="Run the simulation (R)">Run</button>
+<label>Speed <select id="spd"><option value="1">×1</option><option value="5" selected>×5</option><option value="20">×20</option><option value="60">×60</option></select></label>
+<span id="clock">t = 0 s</span>
+<div class="grp" role="group" aria-label="Mode">
+<button data-mode="grow" title="Select, move and edit">Select</button><button data-mode="link">Draw lines</button>
+</div>
+<label>Line <select id="lw"><option value="pos">Signal +</option><option value="neg">Signal −</option></select></label>
+<div class="grp" role="group" aria-label="Role of selected block">
+<button id="rSource" title="Make the selected block an input: setpoint or disturbance (S)">Input</button><button id="rTerm" title="Make the selected block the process variable (T)">PV</button>
+</div>
+<label title="Off: the loop sits in its ruled rows. On: springs let it float and settle."><input type="checkbox" id="grav" style="min-height:0"> Gravity</label>
+<button id="settle" title="Unpin every block and let the map resettle">Settle</button>
+<span class="sp"></span>
+<button id="undo" title="Undo (Ctrl+Z)">Undo</button><button id="redo" title="Redo (Ctrl+Shift+Z)">Redo</button><button id="fit">Fit</button><button id="clear">Clear</button>
+</div>
 <div id="pool" aria-label="Add to the map: click, or drag onto the map, a + or a block">
 <span class="pl">Add</span>
 <div class="chip" data-obj="ctl" title="PID controller: SP and PV in, controller output (CO) out"><i class="sw-ctl"></i>Controller</div>
@@ -943,11 +989,11 @@ if(run)simStep(dt);
 if(moved){drawMap();if(!alpha){if(fitWhenSettled){fitWhenSettled=false;fit();}render();}}else if(run){drawLive();if(unstable)setHint();}
 if(alpha||run||TW)raf=requestAnimationFrame(loop);else tPrev=0;}
 
-function vb(){const w=stage.clientWidth||680,h=stage.clientHeight||500;svg.setAttribute("viewBox",`${V.cx-w*V.s/2} ${V.cy-h*V.s/2} ${w*V.s} ${h*V.s}`);}
+function vb(){const R=svg.getBoundingClientRect(),w=R.width||680,h=R.height||500;svg.setAttribute("viewBox",`${V.cx-w*V.s/2} ${V.cy-h*V.s/2} ${w*V.s} ${h*V.s}`);}
 function fit(){if(!S.nodes.length)return;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;S.nodes.forEach(n=>{const z=size(n);x0=Math.min(x0,n.x-z.w/2-(CMPP.has(n.id)?56:0));x1=Math.max(x1,n.x+z.w/2);y0=Math.min(y0,n.y-z.h/2-(n.kind==="part"?70:20));y1=Math.max(y1,n.y+z.h/2+(n.role==="terminus"?70:36));});
 S.nodes.forEach(n=>{if(n.stash)y1=Math.max(y1,boxFor(n).y1+8);});
 SK.forEach(s=>{x0=Math.min(x0,s.x-20);x1=Math.max(x1,s.x+20);y0=Math.min(y0,s.y-20);y1=Math.max(y1,s.y+20);});
-const W=stage.clientWidth||680,H=stage.clientHeight||500;V.cx=(x0+x1)/2;V.cy=(y0+y1)/2+12;V.s=Math.min(4,Math.max(.4,(x1-x0+120)/W,(y1-y0+150)/H));vb();}
+const R=svg.getBoundingClientRect(),W=R.width||680,H=R.height||500;V.cx=(x0+x1)/2;V.cy=(y0+y1)/2+12;V.s=Math.min(4,Math.max(.4,(x1-x0+120)/W,(y1-y0+150)/H));vb();}
 function wp(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
 function inStage(e){const r=stage.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;}
 function el(tag,a,parent){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);parent.append(e);return e;}
@@ -1048,11 +1094,15 @@ const cnt=new Map();LOOPS.forEach(l=>l.nodes.forEach(n=>cnt.set(n.id,(cnt.get(n.
 if(casc.length)p0(`Cascade. The inner loop is analysed with ${casc[0].masters.join(", ")} in manual, the way you tune it first. The outer loop is analysed with the inner loop closed and running. Tune the inner loop to be several times faster than the outer.`);
 else if([...cnt.values()].some(v=>v>1))p0("Some loops share blocks. Each is analysed with the others left closed, so treat its margin as indicative.");
 LOOPS.forEach((l,i)=>{const r=document.createElement("div");r.className="lrow"+(pinLoop===i?" on":"");
-const a=document.createElement("div");a.className="path";a.textContent=l.label;
-const b=document.createElement("div");b.className="gain";const s=document.createElement("span");const bad=l.fr&&!l.fr.none&&l.fr.gm<1;
-s.className=l.neg&&!bad?"neg":"pos";s.textContent=l.open?"Open (manual)":(l.neg?"Negative":"Positive")+(bad?", unstable":"");
-b.append(`Loop gain ${l.L==null?"— (integrating)":num(l.L)} · `,s,` · lag Στ ${num(l.tau)} s${l.th?` · θ ${num(l.th)} s`:""}${l.masters.length?" · inner loop":l.inner.length?` · outer loop, around ${l.inner.join(", ")}`:l.nctl>1?` · ${l.nctl} controllers`:""}`);
-const p=document.createElement("p");p.textContent=verdict(l);r.append(a,b,p);
+const f=l.fr,c=l.ctl,bad=f&&!f.none&&f.gm<1,ok=l.neg&&!bad&&!l.open&&l.L!==0,el=(t,k,x)=>{const e=document.createElement(t);if(k)e.className=k;if(x!=null)e.textContent=x;return e;};
+const hd=el("div","lhd");hd.append(el("div","path",l.label),el("span","pill "+(l.open?"off":l.neg&&!bad?"neg":"pos"),l.open?"Manual":(l.neg?"Negative":"Positive")+(bad?", unstable":"")));r.append(hd);
+const role=l.masters.length?"Inner loop":l.inner.length?`Outer loop, around ${l.inner.join(", ")}`:l.nctl>1?`${l.nctl} controllers`:"";if(role)r.append(el("div","lrole",role));
+const st=[["Loop gain",l.L==null?"— (integrating)":num(l.L)],["Lag Στ",num(l.tau)+" s"]];if(l.th)st.push(["Dead time θ",num(l.th)+" s"]);
+if(!l.open&&f&&!f.none){st.push(["Gain margin",num(f.gm)+"×"]);st.push([bad?"Grows at":"Would ring at",num(f.Pu)+" s"]);}
+const g=el("dl","lstat");st.forEach(([k,v])=>g.append(el("dt",null,k),el("dd",null,v)));r.append(g);
+let say=verdict(l);if(ok){say=l.hasI?"Corrects itself. Integral action removes the steady-state error.":l.L!=null?`Corrects itself. Without integral action about ${(100/(1+Math.abs(l.L))).toFixed(0)}% of a step stays as error.`:"Corrects itself.";if(f&&f.none)say+=" Gain alone can't make it oscillate.";if(l.alg)say+=" Every node is instantaneous: give one a τ.";}
+r.append(el("p",null,say));
+if(ok&&l.zn&&!l.zn.none&&c){const Ku=c.P/l.zn.mag,Pu=l.zn.Pu,t=el("table","tune zn");t.innerHTML=`<tr><th>Ziegler–Nichols</th><th>Kc</th><th>Ti</th><th>Td</th></tr><tr><td>PI</td><td>${num(.45*Ku)}</td><td>${num(Pu/1.2)} s</td><td>—</td></tr><tr><td>PID</td><td>${num(.6*Ku)}</td><td>${num(Pu/2)} s</td><td>${num(Pu/8)} s</td></tr>`;r.append(t,el("p","note",`From P only: Ku ${num(Ku)}, Pu ${num(Pu)} s. Ideal form.`));}
 r.onpointerenter=()=>{hlLoop=i;drawMap();};r.onpointerleave=()=>{hlLoop=-1;drawMap();};r.onclick=()=>{pinLoop=pinLoop===i?-1:i;render();};list.append(r);});
 const hit=[...SATT.entries()].filter(([,t])=>t>0).map(([id,t])=>{const n=get(id);return n?`${tagOf(n)} ${n.type==="fce"?"stroke":"output"} for ${num(t)} s`:null;}).filter(Boolean);
 if(hit.length){const p=document.createElement("p");p.className="note satn";p.textContent=`This run hit a limit: ${hit.join(", ")}. The gain, margin and period above are linear, so they assume no limits; on the plant this tuning is slower or more sluggish to recover than they suggest.`;list.append(p);}}
@@ -1439,5 +1489,8 @@ if(isLoopMap())S.nodes.forEach(n=>{if(n.kind==="main")delete n.pin;});render();f
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>render());
 }
 </script>
+<script>(()=>{const r=document.documentElement,k="processLoops.palette",bs=[...document.querySelectorAll("#palPick button")];
+const set=p=>{r.dataset.pal=p;bs.forEach(b=>b.setAttribute("aria-pressed",b.dataset.pal===p));try{localStorage.setItem(k,p);}catch(e){}};
+bs.forEach(b=>b.onclick=()=>set(b.dataset.pal));try{new ResizeObserver(()=>{try{vb();}catch(e){}}).observe(document.getElementById("svg"));}catch(e){}let p="cream";try{p=localStorage.getItem(k)||p;}catch(e){}set(p);})();</script>
 </body>
 </html>
