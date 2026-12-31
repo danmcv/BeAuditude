@@ -13,22 +13,28 @@ Open Graft          The whole thing. A graphing tool and a grafting tool, open
                     to graft anything: DC, loops, logic, fields, ideas.
                     (31 Dec 2026)
 
-Bloom               How every graph grows and organises itself as you work on
-                    it. Every graft relies on it, so it sits beside the
-                    engines, not inside one. (31 Dec 2026)
+Bloom               The library Open Graft uses to build and grow any graph,
+                    whatever it is made of. It sits under everything, like a
+                    root bed, not beside the engines. Growing diagrams is its
+                    demonstration. (31 Dec 2026, revised the same evening)
 
-Engine              What runs a simulation on a graph. Circuit and Loop run
-                    today. Logic, EMF and Road maps are not built.
-                    (31 Dec 2026)
+Engine              A meaning-making tool that runs on a graph: it simulates,
+                    filters, views or analyses. Circuit and Loop simulate today;
+                    COC's Views filter and view. Logic, EMF and Road maps are
+                    not built. (31 Dec 2026, widened the same evening)
 
-Cyberontocuration   One tool beside the others: it tracks where concepts and
-                    ideas come from, and hunts dark precursors. It is not the
-                    name of the whole. (31 Dec 2026)
+Cyberontocuration   Short form: COC. One tool beside the engines: it tracks
+                    where concepts and ideas come from, and hunts dark
+                    precursors. It is not the name of the whole. It splits in
+                    two: the Collector (builds the graph) and Views (filter and
+                    view the relations). (31 Dec 2026)
 
 Graph               One thing you draw and can run: a pedal, a control loop, a
                     map of thinkers. A graph may be run for real, or as a
                     thought experiment: real maths on elements that were never
                     meant for it. (31 Dec 2026)
+                    Everything in Open Graft is built as a graph: circuits,
+                    loops, goals, timelines, tasks, authors, themes, citations.
 
 Egg                 A group you make official. It has a name and a shell, and
                     it can be shut. (30 Dec 2026, built)

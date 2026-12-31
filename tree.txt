@@ -6,7 +6,7 @@ index.html | BEAUDITUDE | live | the front door: four words, the site tree, the 
     - | (one page per family) | planned | the concept, the public part of the schematics, drafts, faceplate ideas, concept art
   - | Semiotics | planned | philosophical lineages: the thinkers and ideas that feed the designs and the personal goals
     words.txt | The words | live | the law for our language: settled, proposed, open
-  - | Functions | planned | its own page later. For now the link goes straight to Open Graft
+  functions.html | Functions | live | a hand-drawn tree of the tools: Open Graft on top, Engines and COC below, Bloom underneath
     graft.html | Open Graft | live | what it is, what sits inside what, the words
       - | Running state | planned | goals, road map and what changed last. Moves out of the Open Graft page
       - | Simulation engines | planned | one page for the engines. The four tools below move under it
