@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>SITE TREE</title>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+    </head>
+    <body bgcolor="#000000" text="#33FF66" link="#FFFF33" vlink="#FF99FF" alink="#FFFFFF">
+        <font face="Courier New, Courier, monospace">
+        <h1><font color="#FFFF33">SITE TREE</font></h1>
+        <p>Every page of this site, and the ones that are only planned. Drawn from <a href="tree.txt">tree.txt</a> each time you look.</p>
+        <p>[live] &nbsp; <font color="#66CCFF">[planned]</font> &nbsp; <font color="#FF99FF">[outside]</font> &nbsp; <font color="#FF6666">[MISSING] listed as live, but it does not answer</font></p>
+        <hr color="#33FF66">
+        <pre id="tree">reading tree.txt ...</pre>
+        <hr color="#33FF66">
+        <p><a href="index.html">back?</a></p>
+        </font>
+        <script>
+        // Reads tree.txt and draws it with line characters. Two spaces of indent is one level down.
+        var box = document.getElementById('tree');
+        function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+        function draw(text) {
+            var rows = text.split(/\r?\n/).filter(function (l) { return l.trim() && l.trim().charAt(0) !== '#'; }).map(function (l) {
+                var f = l.trim().split('|').map(function (x) { return x.trim(); });
+                return { depth: Math.floor(l.match(/^ */)[0].length / 2), href: f[0], name: f[1] || f[0], state: f[2] || 'live', note: f[3] || '' };
+            });
+            var out = rows.map(function (r, i) {
+                var lead = '';
+                for (var d = 1; d <= r.depth; d++) {
+                    // is there a later row at depth d before the tree climbs above d?
+                    var more = false;
+                    for (var j = i + 1; j < rows.length; j++) { if (rows[j].depth < d) break; if (rows[j].depth === d) { more = true; break; } }
+                    lead += d === r.depth ? (more ? '├── ' : '└── ') : (more ? '│   ' : '    ');
+                }
+                var colour = r.state === 'planned' ? '#66CCFF' : r.state === 'outside' ? '#FF99FF' : '';
+                var name = r.href !== '-' && r.state !== 'planned' ? '<a href="' + esc(r.href) + '">' + esc(r.name) + '</a>' : esc(r.name);
+                var tag = r.state === 'live' ? '<span data-check="' + esc(r.href) + '"></span>' : ' [' + esc(r.state) + ']';
+                var line = name + tag + (r.note ? '  ' + esc(r.note) : '');
+                return lead + (colour ? '<font color="' + colour + '">' + line + '</font>' : line);
+            });
+            box.innerHTML = out.join('\n');
+            // A live page that does not answer is flagged, so the tree cannot quietly go stale.
+            Array.prototype.forEach.call(box.querySelectorAll('[data-check]'), function (el) {
+                fetch(el.getAttribute('data-check'), { method: 'HEAD' }).then(function (r) { if (!r.ok) el.innerHTML = ' <font color="#FF6666">[MISSING]</font>'; }).catch(function () { el.innerHTML = ' <font color="#FF6666">[MISSING]</font>'; });
+            });
+        }
+        fetch('tree.txt').then(function (r) { return r.text(); }).then(draw).catch(function () { box.textContent = 'tree.txt did not load.'; });
+        </script>
+    </body>
+</html>

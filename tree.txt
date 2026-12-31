@@ -1,0 +1,17 @@
+# The tree of this site. One line per page: address | name | state | note
+# Indent by two spaces to put a page under another. States: live, planned, outside.
+# To plan a change, add a line marked planned. tree.html draws this file, and flags any live page that does not answer.
+index.html | BEAUDITUDE | live | the front door
+  Lore.html | Not Yet | live | where Schematics, Semiotics, Functions and Technics all lead for now
+  graft.html | Open Graft | live | what it is, what sits inside what, the road map, the words
+    graft/circuit/ | Circuit workbench | live | Open Graft 0.21.2
+    graft/loops/ | Process loops | live |
+    graft/diagrams/ | Growing diagrams | live | the first Bloom
+    graft/reading/ | Reading graph | live | Cyberontocuration
+    - | Logic | planned | not built
+    - | EMF | planned | not built
+    - | Road maps | planned | not built
+    - | A graph passes from one tool to the next | planned |
+  tree.html | Site tree | live | this page
+  words.txt | The words | live | the law for our language: settled, proposed, open
+  https://beauditude.myshopify.com | Online Store | outside |

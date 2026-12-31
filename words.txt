@@ -1,0 +1,76 @@
+THE WORDS OF OPEN GRAFT
+=======================
+This file is the law for our language. If a chat, a page or a piece of code
+uses a word differently, this file wins. To change a word, change it here
+first, with the date and who decided. Everything else is then brought into line.
+
+Last changed: 31 Dec 2026
+
+
+SETTLED (decided by Daniel)
+---------------------------
+Open Graft          The whole thing. A graphing tool and a grafting tool, open
+                    to graft anything: DC, loops, logic, fields, ideas.
+                    (31 Dec 2026)
+
+Bloom               How every graph grows and organises itself as you work on
+                    it. Every graft relies on it, so it sits beside the
+                    engines, not inside one. (31 Dec 2026)
+
+Engine              What runs a simulation on a graph. Circuit and Loop run
+                    today. Logic, EMF and Road maps are not built.
+                    (31 Dec 2026)
+
+Cyberontocuration   One tool beside the others: it tracks where concepts and
+                    ideas come from, and hunts dark precursors. It is not the
+                    name of the whole. (31 Dec 2026)
+
+Graph               One thing you draw and can run: a pedal, a control loop, a
+                    map of thinkers. A graph may be run for real, or as a
+                    thought experiment: real maths on elements that were never
+                    meant for it. (31 Dec 2026)
+
+Egg                 A group you make official. It has a name and a shell, and
+                    it can be shut. (30 Dec 2026, built)
+
+
+PROPOSED (by Claude, not yet agreed)
+------------------------------------
+Element             One thing on a graph: a resistor, a controller, a thinker.
+Joint               Where lines meet.
+Line                What joins two elements.
+Cluster             Elements that sit together. You notice it. Nothing is
+                    recorded.
+Zone                A group the graph finds by its own rule.
+Capsule             An egg shut: one block with secrets inside, which can move
+                    to another graph. To encapsulate is to shut an egg.
+Lens                How an engine's answer is shown on the graph.
+Shelf               Where saved graphs are kept.
+Tool                An engine, or Cyberontocuration, on a page of its own.
+
+The ladder, smallest to most closed:
+    element -> cluster -> zone -> egg -> capsule
+
+
+OPEN (nobody has decided)
+-------------------------
+Node                In a circuit it is where wires meet. On an idea map it is
+                    the thing itself. Keep it for one of those, or drop it for
+                    element and joint?
+Cell                Is a cell the same as an egg?
+Cell division       Is it one egg splitting into two, each keeping its lines?
+
+
+OLD NAMES, AND WHAT TO SAY NOW
+------------------------------
+Cyberontocurationism, as the name of everything      ->  Open Graft
+Cyberontocurationism, as the idea tracker            ->  Cyberontocuration
+bloom-graft, grafting kit, kit                       ->  Bloom
+workshop, workbench (the whole)                      ->  Open Graft
+project, pedal, design, schematic, map (one of them) ->  graph
+part, symbol (the smallest thing)                    ->  element (proposed)
+"open-graft", the first diagram page of 16 Dec       ->  Growing diagrams
+library, meaning saved graphs                        ->  the Shelf (proposed)
+library, meaning the shared code                     ->  the library (stays)
+
+Stage and Body stay as Daniel's own names for the steps inside one pedal.
