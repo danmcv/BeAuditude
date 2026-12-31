@@ -4,7 +4,7 @@ This file is the law for our language. If a chat, a page or a piece of code
 uses a word differently, this file wins. To change a word, change it here
 first, with the date and who decided. Everything else is then brought into line.
 
-Last changed: 31 Dec 2026
+Last changed: 31 Dec 2026 (evening: tool kits and the layers)
 
 
 SETTLED (decided by Daniel)
@@ -40,6 +40,13 @@ Egg                 A group you make official. It has a name and a shell, and
                     it can be shut. (30 Dec 2026, built)
 
 
+Tool kit            The parts of one world: which elements exist, what legs or
+                    sides they have, and how they are drawn. A circuit tool kit,
+                    a loop tool kit, an idea tool kit, a plan tool kit. Plain
+                    parts, no maths. Bloom builds with any tool kit; an engine
+                    reads what a tool kit's parts mean. (31 Dec 2026)
+
+
 PROPOSED (by Claude, not yet agreed)
 ------------------------------------
 Element             One thing on a graph: a resistor, a controller, a thinker.
@@ -53,9 +60,32 @@ Capsule             An egg shut: one block with secrets inside, which can move
 Lens                How an engine's answer is shown on the graph.
 Shelf               Where saved graphs are kept.
 Tool                An engine, or Cyberontocuration, on a page of its own.
+Mapping             Which engine quantity stands for which part of a tool kit.
+                    On a pedal, current is current. On a map of thinkers,
+                    influence might be current and disagreement resistance.
+                    The play lives here; the engines stay rigorous.
+Footing             What a run's result stands on: measured, modelled, or
+                    thought experiment. Every run says its footing.
 
 The ladder, smallest to most closed:
     element -> cluster -> zone -> egg -> capsule
+
+
+THE LAYERS (how the library is cut, 31 Dec 2026)
+-------------------------------------------------
+Each layer leans only on the ones beneath it. Bloom and the engines never
+call each other: they meet only through the graph file and the screens.
+
+    6  Screens      draw the graph and the results, handle clicks
+    5  Engines      simulate, filter, view, analyse; they read, and only propose
+    4  Mappings     what stands for what, and the footing
+    3  Tool kits    the parts of one world
+    2  Bloom        builds and grows any graph; never calls an engine
+    1  Graph file   elements, lines, eggs: plain data, no behaviour
+
+Bloom and tool kits both stand on the graph file. Mappings join a tool kit
+to an engine. A thought experiment is a tool kit plus a mapping onto an
+engine built for real work: nothing in Bloom or the engines bends for it.
 
 
 OPEN (nobody has decided)
