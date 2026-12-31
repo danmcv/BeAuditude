@@ -31,13 +31,13 @@ def smooth(p):
 def line(x1, y1, x2, y2, wob=2.2):
     n = 4; return smooth([(x1 + (x2 - x1) * i / n + (j(1) if 0 < i < n else 0), y1 + (y2 - y1) * i / n + (j(wob) if 0 < i < n else 0)) for i in range(n + 1)])
 out = []; H = len(LANES) * LH + 10; cid = 0
-out.append('<svg viewBox="0 0 %d %d" width="100%%" style="max-width:%dpx" role="img" aria-label="Road map drawn as rows of bubbles. Bloom 4 of 6 built. Workbench 4 of 6. Circuit 3 of 6, with three next. Loop 3 of 6. Cyberontocuration 2 of 3. Road maps, Logic and EMF not started." font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="none" stroke="%s" stroke-linecap="round" stroke-linejoin="round">' % (W, H, W, INK))
+out.append('<svg viewBox="0 0 %d %d" width="100%%" style="max-width:%dpx" role="img" aria-label="Road map drawn as rows of bubbles. Bloom 4 of 6 built. Workbench 4 of 6. Circuit 3 of 6, with three next. Loop 3 of 6. Cyberontocuration 2 of 3. Road maps, Logic and EMF not started." font-family="Courier New, Courier, monospace" fill="none" stroke="%s" stroke-linecap="round" stroke-linejoin="round">' % (W, H, W, INK))
 for li, (name, ms) in enumerate(LANES):
     cy = 44 + li * LH + j(3)
     for k, part in enumerate(name.split('|')):
-        out.append('<text x="12" y="%.0f" font-size="17" font-weight="bold" fill="%s" stroke="none">%s</text>' % (cy - 2 + k * 20 - (10 if '|' in name else 0), INK, part))
+        out.append('<text x="12" y="%.0f" font-size="15" font-weight="bold" fill="%s" stroke="none">%s</text>' % (cy - 2 + k * 20 - (10 if '|' in name else 0), INK, part))
     done = sum(1 for m in ms if m[1] == 1)
-    out.append('<text x="12" y="%.0f" font-size="12" fill="#6B6B6B" stroke="none">%d of %d</text>' % (cy + 20 + (10 if '|' in name else 0), done, len(ms)))
+    out.append('<text x="12" y="%.0f" font-size="11" fill="#6B6B6B" stroke="none">%d of %d</text>' % (cy + 20 + (10 if '|' in name else 0), done, len(ms)))
     cs = [(X0 + i * DX + j(5), cy + j(7)) for i in range(len(ms))]
     for i in range(len(cs) - 1):
         (x1, y1), (x2, y2) = cs[i], cs[i+1]; later = ms[i+1][1] == 0
@@ -55,7 +55,7 @@ for li, (name, ms) in enumerate(LANES):
         else:         # later: a faint dotted ring
             out.append('<path d="%s" stroke-width="1.3" stroke-dasharray="3 5" stroke="#6B6B6B"/>' % blob(cx, cy2, R, 1.0))
         for k, part in enumerate(label.split('|')):
-            out.append('<text x="%.0f" y="%.0f" font-size="11.5" text-anchor="middle" fill="%s" stroke="none">%s</text>' % (cx, cy2 + R + 15 + k * 13, INK if st else '#6B6B6B', part))
+            out.append('<text x="%.0f" y="%.0f" font-size="10.5" text-anchor="middle" fill="%s" stroke="none">%s</text>' % (cx, cy2 + R + 15 + k * 13, INK if st else '#6B6B6B', part))
 out.append('</svg>')
 svg = '\n'.join(out)
 p = sys.argv[1]; s = io.open(p, encoding='utf-8', newline='').read()
